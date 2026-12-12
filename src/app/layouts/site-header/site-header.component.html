@@ -107,7 +107,7 @@
     <div class="primary-bar__inner">
       <a
         class="brand-link"
-        routerLink="/"
+        routerLink="/home"
         aria-label="New Revolution League"
         (click)="closeMenus()"
       >
@@ -141,7 +141,7 @@
       >
         <a
           class="navigation-link"
-          routerLink="/"
+          routerLink="/home"
           routerLinkActive="navigation-link--active"
           [routerLinkActiveOptions]="{ exact: true }"
           ariaCurrentWhenActive="page"
@@ -159,7 +159,7 @@
         >
           <a
             class="navigation-link season-navigation__link"
-            routerLink="/divisiones"
+            routerLink="/divisions"
             routerLinkActive="navigation-link--active"
             ariaCurrentWhenActive="page"
             (click)="closeMenus()"
@@ -227,7 +227,7 @@
                     <li class="division-option">
                       <a
                         class="division-option__link"
-                        [routerLink]="['/divisiones', divisionSlug(division.number)]"
+                        [routerLink]="['/divisions', divisionSlug(division.number)]"
                         routerLinkActive="division-option--active"
                         ariaCurrentWhenActive="page"
                         (click)="closeMenus()"
@@ -249,7 +249,7 @@
 
         <a
           class="navigation-link"
-          routerLink="/inscripciones"
+          routerLink="/registrations"
           routerLinkActive="navigation-link--active"
           ariaCurrentWhenActive="page"
           (click)="closeMenus()"
@@ -258,7 +258,7 @@
         </a>
         <a
           class="navigation-link"
-          routerLink="/conocenos"
+          routerLink="/about"
           routerLinkActive="navigation-link--active"
           ariaCurrentWhenActive="page"
           (click)="closeMenus()"

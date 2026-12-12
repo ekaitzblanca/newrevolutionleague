@@ -40,7 +40,7 @@ describe('SiteHeaderComponent', () => {
 
   it('shows the competition logo and marks Home active on the root route', async () => {
     const router = TestBed.inject(Router);
-    await router.navigateByUrl('/');
+    await router.navigateByUrl('/home');
 
     const fixture = createHeaderFixture();
     await fixture.whenStable();
@@ -64,7 +64,7 @@ describe('SiteHeaderComponent', () => {
     expect(socialIcons).toHaveLength(4);
     expect(Array.from(socialLinks).every((link) => !link.hasAttribute('href'))).toBe(true);
 
-    await router.navigateByUrl('/inscripciones');
+    await router.navigateByUrl('/registrations');
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -133,7 +133,7 @@ describe('SiteHeaderComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(router.url).toBe('/divisiones/division-1');
+    expect(router.url).toBe('/divisions/division-1');
     expect(seasonsMenu?.hidden).toBe(true);
   });
 

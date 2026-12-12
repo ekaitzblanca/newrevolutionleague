@@ -1,12 +1,12 @@
-import { DOCUMENT, NgOptimizedImage } from '@angular/common';
+import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { NavigationConfig } from '../../interfaces/navigation-config.interface';
 import { NavigationConfigService } from '../../services/navigation-config.service';
+import { SiteLanguage, SiteLanguageService } from '../../services/site-language.service';
 
-type Language = 'es' | 'en';
 export type HeaderSocialPlatform = 'discord' | 'twitch' | 'x' | 'youtube';
 
 export interface HeaderSocialLink {
@@ -35,8 +35,10 @@ type NavigationConfigState =
   styleUrl: './site-header.component.css',
 })
 export class SiteHeaderComponent {
-  private readonly document = inject(DOCUMENT);
   private readonly navigationConfigService = inject(NavigationConfigService);
+  private readonly siteLanguage = inject(SiteLanguageService);
+
+  readonly language = this.siteLanguage.language;
 
   readonly navigationConfigState = toSignal(
     this.navigationConfigService.getNavigationConfig().pipe(
@@ -46,7 +48,6 @@ export class SiteHeaderComponent {
     { initialValue: { status: 'loading' } as const },
   );
 
-  readonly language = signal<Language>('es');
   readonly languageMenuOpen = signal(false);
   readonly mobileMenuOpen = signal(false);
   readonly divisionMenuOpen = signal(false);
@@ -109,9 +110,8 @@ export class SiteHeaderComponent {
     youtube: 'images/social/youtube.svg',
   };
 
-  setLanguage(language: Language): void {
-    this.language.set(language);
-    this.document.documentElement.lang = language;
+  setLanguage(language: SiteLanguage): void {
+    this.siteLanguage.setLanguage(language);
     this.languageMenuOpen.set(false);
   }
 
