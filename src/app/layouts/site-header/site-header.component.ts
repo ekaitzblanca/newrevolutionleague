@@ -1,6 +1,10 @@
 import { DOCUMENT, NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
+import { NavigationConfig } from '../../interfaces/navigation-config.interface';
+import { NavigationConfigService } from '../../services/navigation-config.service';
 
 type Language = 'es' | 'en';
 export type HeaderSocialPlatform = 'discord' | 'twitch' | 'x' | 'youtube';
@@ -11,16 +15,6 @@ export interface HeaderSocialLink {
   url: string | null;
 }
 
-export interface HeaderDivisionLink {
-  name: string;
-  slug: string;
-}
-
-interface HeaderDivisionSection {
-  label: string;
-  slug: string;
-}
-
 const DEFAULT_SOCIAL_LINKS: readonly HeaderSocialLink[] = [
   { name: 'Discord', platform: 'discord', url: null },
   { name: 'Twitch', platform: 'twitch', url: null },
@@ -28,10 +22,10 @@ const DEFAULT_SOCIAL_LINKS: readonly HeaderSocialLink[] = [
   { name: 'YouTube', platform: 'youtube', url: null },
 ];
 
-const DEFAULT_DIVISIONS: readonly HeaderDivisionLink[] = [
-  { name: 'División 1', slug: 'division-1' },
-  { name: 'División 2', slug: 'division-2' },
-];
+type NavigationConfigState =
+  | { status: 'loading' }
+  | { status: 'loaded'; config: NavigationConfig }
+  | { status: 'error'; error: unknown };
 
 @Component({
   selector: 'app-site-header',
@@ -42,25 +36,34 @@ const DEFAULT_DIVISIONS: readonly HeaderDivisionLink[] = [
 })
 export class SiteHeaderComponent {
   private readonly document = inject(DOCUMENT);
+  private readonly navigationConfigService = inject(NavigationConfigService);
+
+  readonly navigationConfigState = toSignal(
+    this.navigationConfigService.getNavigationConfig().pipe(
+      map((config): NavigationConfigState => ({ status: 'loaded', config })),
+      catchError((error: unknown) => of<NavigationConfigState>({ status: 'error', error })),
+    ),
+    { initialValue: { status: 'loading' } as const },
+  );
 
   readonly language = signal<Language>('es');
   readonly languageMenuOpen = signal(false);
   readonly mobileMenuOpen = signal(false);
   readonly divisionMenuOpen = signal(false);
-  readonly expandedDivisionSlug = signal<string | null>(null);
+  readonly expandedSeasonNumber = signal<number | null>(null);
 
   readonly copy = computed(() =>
     this.language() === 'es'
       ? {
           about: 'Conócenos',
           closeMenu: 'Cerrar menú',
-          divisions: 'Divisiones',
-          divisionsPending: 'Próximamente',
-          divisionSections: 'Secciones de {division}',
-          classification: 'Clasificación',
-          statistics: 'Estadísticas',
-          teams: 'Equipos',
-          calendar: 'Calendario',
+          seasons: 'Temporadas',
+          season: 'Temporada',
+          division: 'División',
+          seasonsPending: 'Próximamente',
+          seasonsLoading: 'Cargando temporadas...',
+          seasonsError: 'No se pudieron cargar las temporadas',
+          seasonDivisions: 'Divisiones de {season}',
           followUs: 'Síguenos en',
           home: 'Inicio',
           language: 'Idioma',
@@ -70,19 +73,19 @@ export class SiteHeaderComponent {
           registrations: 'Inscripciones',
           socialNetworks: 'Redes sociales',
           socialPending: 'Enlace oficial pendiente:',
-          toggleDivisions: 'Mostrar divisiones',
-          toggleDivisionSections: 'Mostrar opciones de {division}',
+          toggleSeasons: 'Mostrar temporadas',
+          toggleSeasonDivisions: 'Mostrar divisiones de {season}',
         }
       : {
           about: 'About us',
           closeMenu: 'Close menu',
-          divisions: 'Divisions',
-          divisionsPending: 'Coming soon',
-          divisionSections: '{division} sections',
-          classification: 'Standings',
-          statistics: 'Statistics',
-          teams: 'Teams',
-          calendar: 'Schedule',
+          seasons: 'Seasons',
+          season: 'Season',
+          division: 'Division',
+          seasonsPending: 'Coming soon',
+          seasonsLoading: 'Loading seasons...',
+          seasonsError: 'Could not load seasons',
+          seasonDivisions: '{season} divisions',
           followUs: 'Follow us on',
           home: 'Home',
           language: 'Language',
@@ -92,21 +95,13 @@ export class SiteHeaderComponent {
           registrations: 'Registration',
           socialNetworks: 'Social media',
           socialPending: 'Official link pending:',
-          toggleDivisions: 'Show divisions',
-          toggleDivisionSections: 'Show options for {division}',
+          toggleSeasons: 'Show seasons',
+          toggleSeasonDivisions: 'Show divisions in {season}',
         },
   );
 
-  readonly divisionSections = computed<readonly HeaderDivisionSection[]>(() => [
-    { label: this.copy().teams, slug: 'equipos' },
-    { label: this.copy().classification, slug: 'clasificacion' },
-    { label: this.copy().statistics, slug: 'estadisticas' },
-    { label: this.copy().calendar, slug: 'calendario' },
-  ]);
-
   readonly contactEmail = input<string | null>('newrevolutionleaguerl@gmail.com');
   readonly socialLinks = input<readonly HeaderSocialLink[]>(DEFAULT_SOCIAL_LINKS);
-  readonly divisions = input<readonly HeaderDivisionLink[]>(DEFAULT_DIVISIONS);
   readonly socialIconPaths: Readonly<Record<HeaderSocialPlatform, string>> = {
     discord: 'images/social/discord.svg',
     twitch: 'images/social/twitch.svg',
@@ -123,18 +118,18 @@ export class SiteHeaderComponent {
   toggleLanguageMenu(): void {
     this.languageMenuOpen.update((open) => !open);
     this.divisionMenuOpen.set(false);
-    this.expandedDivisionSlug.set(null);
+    this.expandedSeasonNumber.set(null);
   }
 
   toggleMobileMenu(): void {
     this.mobileMenuOpen.update((open) => !open);
     this.divisionMenuOpen.set(false);
-    this.expandedDivisionSlug.set(null);
+    this.expandedSeasonNumber.set(null);
   }
 
   openDivisionMenu(): void {
     if (!this.divisionMenuOpen()) {
-      this.expandedDivisionSlug.set(null);
+      this.expandedSeasonNumber.set(null);
     }
 
     this.divisionMenuOpen.set(true);
@@ -151,14 +146,14 @@ export class SiteHeaderComponent {
     }
 
     this.divisionMenuOpen.set(false);
-    this.expandedDivisionSlug.set(null);
+    this.expandedSeasonNumber.set(null);
   }
 
-  openDivisionSections(slug: string): void {
-    this.expandedDivisionSlug.set(slug);
+  openSeasonDivisions(seasonNumber: number): void {
+    this.expandedSeasonNumber.set(seasonNumber);
   }
 
-  closeDivisionSections(slug: string, event?: FocusEvent): void {
+  closeSeasonDivisions(seasonNumber: number, event?: FocusEvent): void {
     if (
       event?.currentTarget instanceof HTMLElement &&
       event.relatedTarget instanceof Node &&
@@ -167,20 +162,32 @@ export class SiteHeaderComponent {
       return;
     }
 
-    if (this.expandedDivisionSlug() === slug) {
-      this.expandedDivisionSlug.set(null);
+    if (this.expandedSeasonNumber() === seasonNumber) {
+      this.expandedSeasonNumber.set(null);
     }
   }
 
   closeMenus(): void {
     this.mobileMenuOpen.set(false);
     this.divisionMenuOpen.set(false);
-    this.expandedDivisionSlug.set(null);
+    this.expandedSeasonNumber.set(null);
     this.languageMenuOpen.set(false);
   }
 
   divisionSectionLabel(template: string, divisionName: string): string {
     return template.replace('{division}', divisionName);
+  }
+
+  seasonLabel(number: number): string {
+    return `${this.copy().season} ${number}`;
+  }
+
+  divisionLabel(number: number): string {
+    return `${this.copy().division} ${number}`;
+  }
+
+  divisionSlug(number: number): string {
+    return `division-${number}`;
   }
 
   preventUnavailableSocialLink(event: MouseEvent, url: string | null): void {

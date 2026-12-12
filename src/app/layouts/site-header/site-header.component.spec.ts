@@ -1,23 +1,48 @@
-import { TestBed } from '@angular/core/testing';
 import { DOCUMENT } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { SiteHeaderComponent } from './site-header.component';
 import { routes } from '../../app.routes';
+import { NavigationConfig } from '../../interfaces/navigation-config.interface';
+
+const DEFAULT_NAVIGATION_CONFIG: NavigationConfig = {
+  seasons: [
+    {
+      number: 1,
+      divisions: [
+        { number: 1 },
+        { number: 2 },
+      ],
+    },
+  ],
+};
+
+function createHeaderFixture(
+  config: NavigationConfig = DEFAULT_NAVIGATION_CONFIG,
+): ComponentFixture<SiteHeaderComponent> {
+  const fixture = TestBed.createComponent(SiteHeaderComponent);
+  TestBed.inject(HttpTestingController).expectOne('data/league-config.json').flush(config);
+  fixture.detectChanges();
+  return fixture;
+}
 
 describe('SiteHeaderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SiteHeaderComponent],
-      providers: [provideRouter(routes)],
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
   });
+
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
 
   it('shows the competition logo and marks Home active on the root route', async () => {
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/');
 
-    const fixture = TestBed.createComponent(SiteHeaderComponent);
-    fixture.detectChanges();
+    const fixture = createHeaderFixture();
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -34,6 +59,7 @@ describe('SiteHeaderComponent', () => {
     expect(contactLink?.getAttribute('href')).toBe('mailto:newrevolutionleaguerl@gmail.com');
     expect(contactLink?.textContent).toContain('newrevolutionleaguerl@gmail.com');
     expect(element.querySelector('.utility-socials__label')?.textContent).toBe('Síguenos en');
+    expect(element.querySelector('.primary-navigation')?.textContent).toContain('Temporadas');
     expect(socialLinks).toHaveLength(4);
     expect(socialIcons).toHaveLength(4);
     expect(Array.from(socialLinks).every((link) => !link.hasAttribute('href'))).toBe(true);
@@ -49,8 +75,7 @@ describe('SiteHeaderComponent', () => {
   });
 
   it('switches header labels when English is selected', () => {
-    const fixture = TestBed.createComponent(SiteHeaderComponent);
-    fixture.detectChanges();
+    const fixture = createHeaderFixture();
     const element = fixture.nativeElement as HTMLElement;
 
     element.querySelector<HTMLButtonElement>('.language-picker__trigger')?.click();
@@ -63,63 +88,57 @@ describe('SiteHeaderComponent', () => {
     fixture.detectChanges();
 
     expect(element.querySelector('.primary-navigation')?.textContent).toContain('About us');
+    expect(element.querySelector('.primary-navigation')?.textContent).toContain('Seasons');
     expect(element.querySelector('.language-picker__trigger')?.textContent).toContain('EN');
     expect(TestBed.inject(DOCUMENT).documentElement.lang).toBe('en');
+
+    element.querySelector<HTMLButtonElement>('.season-navigation__toggle')?.click();
+    fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('.season-option__toggle')?.click();
+    fixture.detectChanges();
+    expect(element.querySelector('.season-option__toggle')?.textContent).toContain('Season 1');
+    expect(element.querySelector('.division-option__link')?.textContent).toContain('Division 1');
   });
 
-  it('expands divisions to reveal their section links and navigates to a selected section', async () => {
-    const fixture = TestBed.createComponent(SiteHeaderComponent);
-    fixture.detectChanges();
+  it('expands a season to show divisions and navigates to a selected division', async () => {
+    const fixture = createHeaderFixture();
     const element = fixture.nativeElement as HTMLElement;
     const router = TestBed.inject(Router);
 
-    element.querySelector<HTMLButtonElement>('.division-navigation__toggle')?.click();
+    element.querySelector<HTMLButtonElement>('.season-navigation__toggle')?.click();
     fixture.detectChanges();
-    const divisionsMenu = element.querySelector<HTMLElement>('.division-options');
-    const divisionLinks = element.querySelectorAll('.division-option__link');
+    const seasonsMenu = element.querySelector<HTMLElement>('.season-options');
+    const seasonToggle = element.querySelector<HTMLButtonElement>('.season-option__toggle');
 
-    expect(divisionsMenu?.hidden).toBe(false);
-    expect(Array.from(divisionLinks).map((link) => link.textContent?.trim())).toEqual([
+    expect(seasonsMenu?.hidden).toBe(false);
+    expect(seasonToggle?.textContent).toContain('Temporada 1');
+
+    seasonToggle?.click();
+    fixture.detectChanges();
+    const seasonDivisions = element.querySelector<HTMLElement>('#season-divisions-1');
+    const divisionLinks = seasonDivisions?.querySelectorAll<HTMLAnchorElement>(
+      '.division-option__link',
+    );
+
+    expect(seasonDivisions?.hidden).toBe(false);
+    expect(Array.from(divisionLinks ?? []).map((link) => link.textContent?.trim())).toEqual([
       'División 1',
       'División 2',
     ]);
 
-    const firstDivisionToggle = element.querySelector<HTMLButtonElement>(
-      '.division-option__toggle',
-    );
-    firstDivisionToggle?.click();
-    fixture.detectChanges();
-    const firstDivisionSections = element.querySelector<HTMLElement>(
-      '#division-sections-division-1',
-    );
-    const sectionLinks = firstDivisionSections?.querySelectorAll<HTMLAnchorElement>('a');
+    expect(seasonDivisions?.querySelector('.division-section-options')).toBeNull();
 
-    expect(firstDivisionToggle?.getAttribute('aria-expanded')).toBe('true');
-    expect(firstDivisionSections?.hidden).toBe(false);
-    expect(Array.from(sectionLinks ?? []).map((link) => link.textContent?.trim())).toEqual([
-      'Equipos',
-      'Clasificación',
-      'Estadísticas',
-      'Calendario',
-    ]);
-
-    sectionLinks?.[1].click();
+    divisionLinks?.[0].click();
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(router.url).toBe('/divisiones/division-1/clasificacion');
-    expect(divisionsMenu?.hidden).toBe(true);
-    expect(
-      element
-        .querySelector('.division-section-options a[aria-current="page"]')
-        ?.textContent?.trim(),
-    ).toBe('Clasificación');
+    expect(router.url).toBe('/divisiones/division-1');
+    expect(seasonsMenu?.hidden).toBe(true);
   });
 
   it('opens the mobile navigation menu', () => {
-    const fixture = TestBed.createComponent(SiteHeaderComponent);
-    fixture.detectChanges();
+    const fixture = createHeaderFixture();
     const element = fixture.nativeElement as HTMLElement;
 
     element.querySelector<HTMLButtonElement>('.mobile-menu-toggle')?.click();
@@ -133,54 +152,76 @@ describe('SiteHeaderComponent', () => {
     );
   });
 
-  it('opens the divisions menu on hover and closes it when the pointer leaves', () => {
-    const fixture = TestBed.createComponent(SiteHeaderComponent);
-    fixture.detectChanges();
+  it('opens the seasons menu on hover and closes it when the pointer leaves', () => {
+    const fixture = createHeaderFixture();
     const element = fixture.nativeElement as HTMLElement;
-    const divisionNavigation = element.querySelector<HTMLElement>('.division-navigation');
-    const divisionsMenu = element.querySelector<HTMLElement>('.division-options');
+    const seasonNavigation = element.querySelector<HTMLElement>('.season-navigation');
+    const seasonsMenu = element.querySelector<HTMLElement>('.season-options');
 
-    divisionNavigation?.dispatchEvent(new MouseEvent('mouseenter'));
+    seasonNavigation?.dispatchEvent(new MouseEvent('mouseenter'));
     fixture.detectChanges();
-    expect(divisionsMenu?.hidden).toBe(false);
+    expect(seasonsMenu?.hidden).toBe(false);
 
-    divisionNavigation?.dispatchEvent(new MouseEvent('mouseleave'));
+    seasonNavigation?.dispatchEvent(new MouseEvent('mouseleave'));
     fixture.detectChanges();
-    expect(divisionsMenu?.hidden).toBe(true);
+    expect(seasonsMenu?.hidden).toBe(true);
   });
 
-  it('opens a division submenu on hover and closes it when the pointer leaves', () => {
-    const fixture = TestBed.createComponent(SiteHeaderComponent);
-    fixture.detectChanges();
+  it('opens season divisions on hover and closes them when the pointer leaves', () => {
+    const fixture = createHeaderFixture();
     const element = fixture.nativeElement as HTMLElement;
 
-    element.querySelector<HTMLButtonElement>('.division-navigation__toggle')?.click();
+    element.querySelector<HTMLButtonElement>('.season-navigation__toggle')?.click();
     fixture.detectChanges();
-    const firstDivision = element.querySelector<HTMLElement>('.division-option');
-    const sectionMenu = element.querySelector<HTMLElement>('#division-sections-division-1');
+    const firstSeason = element.querySelector<HTMLElement>('.season-option');
+    const seasonDivisionMenu = element.querySelector<HTMLElement>('#season-divisions-1');
 
-    firstDivision?.dispatchEvent(new MouseEvent('mouseenter'));
+    firstSeason?.dispatchEvent(new MouseEvent('mouseenter'));
     fixture.detectChanges();
-    expect(sectionMenu?.hidden).toBe(false);
+    expect(seasonDivisionMenu?.hidden).toBe(false);
 
-    firstDivision?.dispatchEvent(new MouseEvent('mouseleave'));
+    firstSeason?.dispatchEvent(new MouseEvent('mouseleave'));
     fixture.detectChanges();
-    expect(sectionMenu?.hidden).toBe(true);
+    expect(seasonDivisionMenu?.hidden).toBe(true);
   });
 
-  it('renders every configured division without a fixed menu limit', () => {
-    const fixture = TestBed.createComponent(SiteHeaderComponent);
-    fixture.componentRef.setInput('divisions', [
-      { name: 'Premier', slug: 'premier' },
-      { name: 'Academy', slug: 'academy' },
-      { name: 'Open', slug: 'open' },
-    ]);
-    fixture.detectChanges();
+  it('renders every configured season and its divisions without a fixed menu limit', () => {
+    const fixture = createHeaderFixture({
+      seasons: [
+        { number: 1, divisions: [{ number: 1 }] },
+        { number: 2, divisions: [{ number: 2 }] },
+        { number: 3, divisions: [{ number: 3 }] },
+      ],
+    });
     const element = fixture.nativeElement as HTMLElement;
 
-    element.querySelector<HTMLButtonElement>('.division-navigation__toggle')?.click();
+    element.querySelector<HTMLButtonElement>('.season-navigation__toggle')?.click();
     fixture.detectChanges();
 
-    expect(element.querySelectorAll('.division-option__link')).toHaveLength(3);
+    expect(element.querySelectorAll('.season-option__toggle')).toHaveLength(3);
+
+    element.querySelectorAll<HTMLButtonElement>('.season-option__toggle')[1].click();
+    fixture.detectChanges();
+    expect(element.querySelectorAll('#season-divisions-2 .division-option__link')).toHaveLength(1);
+    expect(element.querySelector('#season-divisions-2 .division-option__link')?.textContent).toContain(
+      'División 2',
+    );
+  });
+
+  it('shows loading and error states when the public configuration is invalid', () => {
+    const fixture = TestBed.createComponent(SiteHeaderComponent);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const request = TestBed.inject(HttpTestingController).expectOne('data/league-config.json');
+
+    element.querySelector<HTMLButtonElement>('.season-navigation__toggle')?.click();
+    fixture.detectChanges();
+    expect(element.querySelector('.season-options')?.textContent).toContain('Cargando temporadas...');
+
+    request.flush({ seasons: 'invalid' });
+    fixture.detectChanges();
+    expect(element.querySelector('.season-options')?.textContent).toContain(
+      'No se pudieron cargar las temporadas',
+    );
   });
 });

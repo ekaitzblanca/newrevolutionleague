@@ -1,3 +1,4 @@
+@let navigationState = navigationConfigState();
 <header class="site-header" (keydown.escape)="closeMenus()">
   <div class="utility-bar">
     <div class="utility-bar__inner">
@@ -150,27 +151,27 @@
         </a>
 
         <div
-          class="division-navigation"
+          class="season-navigation"
           (mouseenter)="openDivisionMenu()"
           (mouseleave)="closeDivisionMenu()"
           (focusin)="openDivisionMenu()"
           (focusout)="closeDivisionMenu($event)"
         >
           <a
-            class="navigation-link division-navigation__link"
+            class="navigation-link season-navigation__link"
             routerLink="/divisiones"
             routerLinkActive="navigation-link--active"
             ariaCurrentWhenActive="page"
             (click)="closeMenus()"
           >
-            {{ copy().divisions }}
+            {{ copy().seasons }}
           </a>
           <button
-            class="division-navigation__toggle"
+            class="season-navigation__toggle"
             type="button"
-            [attr.aria-label]="copy().toggleDivisions"
+            [attr.aria-label]="copy().toggleSeasons"
             [attr.aria-expanded]="divisionMenuOpen()"
-            aria-controls="division-options"
+            aria-controls="season-options"
             (click)="openDivisionMenu()"
           >
             <svg aria-hidden="true" viewBox="0 0 12 12">
@@ -178,66 +179,70 @@
             </svg>
           </button>
           <ul
-            class="division-options"
-            id="division-options"
-            [attr.aria-label]="copy().divisions"
+            class="season-options"
+            id="season-options"
+            [attr.aria-label]="copy().seasons"
             [hidden]="!divisionMenuOpen()"
           >
-            @for (division of divisions(); track division.slug) {
+            @if (navigationState.status === 'loading') {
+              <li class="season-options__empty" role="status">{{ copy().seasonsLoading }}</li>
+            } @else if (navigationState.status === 'error') {
+              <li class="season-options__empty" role="alert">{{ copy().seasonsError }}</li>
+            } @else {
+            @for (season of navigationState.config.seasons; track season.number) {
               <li
-                class="division-option"
-                (mouseenter)="openDivisionSections(division.slug)"
-                (mouseleave)="closeDivisionSections(division.slug)"
-                (focusin)="openDivisionSections(division.slug)"
-                (focusout)="closeDivisionSections(division.slug, $event)"
+                class="season-option"
+                (mouseenter)="openSeasonDivisions(season.number)"
+                (mouseleave)="closeSeasonDivisions(season.number)"
+                (focusin)="openSeasonDivisions(season.number)"
+                (focusout)="closeSeasonDivisions(season.number, $event)"
               >
-                <div class="division-option__heading">
-                  <a
-                    class="division-option__link"
-                    [routerLink]="['/divisiones', division.slug]"
-                    routerLinkActive="division-option--active"
-                    ariaCurrentWhenActive="page"
-                    (click)="closeMenus()"
-                  >
-                    {{ division.name }}
-                  </a>
-                  <button
-                    class="division-option__toggle"
-                    type="button"
-                    [attr.aria-label]="
-                      divisionSectionLabel(copy().toggleDivisionSections, division.name)
-                    "
-                    [attr.aria-expanded]="expandedDivisionSlug() === division.slug"
-                    [attr.aria-controls]="'division-sections-' + division.slug"
-                    (click)="openDivisionSections(division.slug)"
-                  >
-                    <svg aria-hidden="true" viewBox="0 0 12 12">
-                      <path d="m2 4 4 4 4-4" />
-                    </svg>
-                  </button>
-                </div>
-                <ul
-                  class="division-section-options"
-                  [id]="'division-sections-' + division.slug"
-                  [attr.aria-label]="divisionSectionLabel(copy().divisionSections, division.name)"
-                  [hidden]="expandedDivisionSlug() !== division.slug"
+                <button
+                  class="season-option__toggle"
+                  type="button"
+                  [attr.aria-label]="
+                    divisionSectionLabel(
+                      copy().toggleSeasonDivisions,
+                      seasonLabel(season.number)
+                    )
+                  "
+                  [attr.aria-expanded]="expandedSeasonNumber() === season.number"
+                  [attr.aria-controls]="'season-divisions-' + season.number"
+                  (click)="openSeasonDivisions(season.number)"
                 >
-                  @for (section of divisionSections(); track section.slug) {
-                    <li>
+                  <span>{{ seasonLabel(season.number) }}</span>
+                  <svg aria-hidden="true" viewBox="0 0 12 12">
+                    <path d="m2 4 4 4 4-4" />
+                  </svg>
+                </button>
+                <ul
+                  class="season-division-options"
+                  [id]="'season-divisions-' + season.number"
+                  [attr.aria-label]="
+                    divisionSectionLabel(copy().seasonDivisions, seasonLabel(season.number))
+                  "
+                  [hidden]="expandedSeasonNumber() !== season.number"
+                >
+                    @for (division of season.divisions; track division.number) {
+                    <li class="division-option">
                       <a
-                        [routerLink]="['/divisiones', division.slug, section.slug]"
+                        class="division-option__link"
+                        [routerLink]="['/divisiones', divisionSlug(division.number)]"
                         routerLinkActive="division-option--active"
                         ariaCurrentWhenActive="page"
                         (click)="closeMenus()"
                       >
-                        {{ section.label }}
+                        {{ divisionLabel(division.number) }}
                       </a>
                     </li>
+                  } @empty {
+                    <li class="season-options__empty">{{ copy().seasonsPending }}</li>
                   }
                 </ul>
               </li>
             } @empty {
-              <li class="division-options__empty">{{ copy().divisionsPending }}</li>
+              <li class="season-options__empty">{{ copy().seasonsPending }}</li>
+            }
             }
           </ul>
         </div>
