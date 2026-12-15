@@ -5,7 +5,7 @@ description: 'Usa esta skill al definir validación de entradas, reglas de negoc
 
 # Validaciones y gestión de errores
 
-1. **Entrada:** valida formato, obligatoriedad y rangos en el límite HTTP. Reutiliza model binding y validación de ASP.NET Core; con `[ApiController]`, aprovecha la respuesta automática de validación cuando esté habilitada. No añadas otra biblioteca si esto basta.
+1. **Entrada:** valida formato, obligatoriedad y rangos en el límite HTTP. No uses el modificador C# `required` en los requests; usa `[Required]` para validar los campos obligatorios con ASP.NET Core. Con `[ApiController]`, aprovecha la respuesta automática de validación cuando esté habilitada. No añadas otra biblioteca si esto basta.
 2. **Negocio:** valida en el servicio las reglas que dependen del estado o de los datos. Mantén en la base de datos las restricciones de integridad que también deben cumplirse bajo concurrencia. Trata los rechazos previstos como resultados explícitos o excepciones específicas si aportan valor y encajan con el código existente.
 3. **Respuesta:** centraliza el tratamiento de excepciones no controladas en el mecanismo existente (por ejemplo, `IExceptionHandler` cuando sea compatible). Usa `ProblemDetails` y `ValidationProblemDetails` si el proyecto los admite. Mantén una forma estable y un código de error reconocible por el cliente cuando lo necesite.
 

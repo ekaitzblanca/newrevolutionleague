@@ -5,7 +5,9 @@ description: 'Usa esta skill al añadir o modificar controladores, rutas REST, m
 
 # Controladores y API REST
 
-- Usa `Controllers/` para la capa HTTP. Recibe `Request` tipados, convierte a `Command` con Mapster cuando corresponda, pasa el `CancellationToken` al servicio y traduce el resultado a un estado HTTP. No accedas al contexto, ejecutes consultas ni devuelvas entidades.
+- Usa `Controllers/` para la capa HTTP. Recibe `Request` tipados, convierte a `Command` con Mapster cuando corresponda y traduce el resultado a un estado HTTP. No accedas al contexto, ejecutes consultas ni devuelvas entidades.
+- Usa un constructor clásico para asignar la interfaz del servicio a un campo `private readonly`. Escribe las acciones con cuerpo de bloque, añade un resumen XML y marca con `[FromBody]` los requests JSON. Deja los errores inesperados al manejador global, sin devolver detalles de excepciones al cliente.
+- No añadas `CancellationToken` a los endpoints ni a las firmas de los servicios del backend. No refactorices firmas existentes solo por esta convención si la tarea no lo pide.
 - Nombra rutas con recursos en plural y no con verbos. Usa rutas anidadas cuando el padre forme parte de la identidad; por ejemplo, `GET /seasons/{seasonId}/divisions/{divisionId}` si una división se identifica dentro de su temporada. Respeta prefijos, rutas y versiones ya publicados.
 
 | Método | Semántica y respuesta habitual |
@@ -17,6 +19,7 @@ description: 'Usa esta skill al añadir o modificar controladores, rutas REST, m
 | `DELETE` | Eliminación idempotente en sus efectos: `204` si no hay cuerpo. Mantén la convención acordada para un recurso ya ausente. |
 
 - Define filtros, ordenación y paginación con parámetros tipados. Valida rangos y tamaños y limita los campos de ordenación a una lista permitida. Documenta valores por defecto, criterio de desempate y formato de la respuesta paginada.
-- Documenta en OpenAPI, cuando esté disponible, los DTO, parámetros, estados y errores reales. Contrasta nombres JSON, tipos y nulabilidad con lo que consume Angular antes de publicar un cambio; no rompas contratos sin autorización.
+- Mantén Swagger UI y su documento OpenAPI habilitados con NSwag en todos los entornos, también en producción. Eso no hace públicos los endpoints restringidos: la documentación de cada entorno debe reflejar las rutas que realmente se exponen allí.
+- No añadas atributos `ProducesResponseType` por defecto. Deja que Swagger infiera la documentación a partir de las firmas de los controladores y no cambies los estados HTTP reales para adaptarlos a esa inferencia. Contrasta nombres JSON, tipos y nulabilidad con lo que consume Angular antes de publicar un cambio; no rompas contratos sin autorización.
 
 **Evita:** respuestas `200` con errores en el cuerpo, cambiar estado con `GET` y poner reglas de negocio en un controlador. Para errores y sus estados, consulta [validación](../backend-validation/SKILL.md).

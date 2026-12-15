@@ -1,35 +1,28 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
-/frontend/dist/
-/frontend/tmp/
-/frontend/out-tsc/
-/frontend/bazel-out/
-
-# .NET
-/backend/**/bin/
-/backend/**/obj/
-*.csproj.user
-
-# Node
-/node_modules
+# Angular / Node.js
 /frontend/node_modules/
+/frontend/.angular/cache/
+/frontend/dist/
+/frontend/out-tsc/
+/frontend/coverage/
+*.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# ASP.NET Core / Visual Studio
+/backend/**/bin/
+/backend/**/obj/
+/backend/**/TestResults/
+/backend/**/.vs/
+/backend/**/*.user
+
 # Local environment files
 .env
 .env.*
 !.env.example
-
-# TypeScript
-*.tsbuildinfo
 
 # IDEs and editors
 .idea/
@@ -49,16 +42,7 @@ pnpm-debug.log*
 !.vscode/mcp.json
 .history/*
 
-# Miscellaneous
-/.angular/cache
-/frontend/.angular/cache/
-.sass-cache/
-/connect.lock
-/coverage
-/frontend/coverage/
-/libpeerconnection.log
-testem.log
-/typings
+# Local screenshots
 __screenshots__/
 
 # System files
