@@ -1,4 +1,3 @@
-import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SiteLanguageService } from '../../services/site-language.service';
@@ -23,7 +22,7 @@ interface HomeCopy {
 
 @Component({
   selector: 'app-home-page',
-  imports: [NgOptimizedImage, RouterLink],
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.css',

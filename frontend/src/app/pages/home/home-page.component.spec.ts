@@ -11,14 +11,11 @@ describe('HomePageComponent', () => {
     }).compileComponents();
   });
 
-  it('renders the hero background, Spanish copy, registration action, and feature pillars', () => {
+  it('renders the Spanish copy, registration action, and feature pillars', () => {
     const fixture = TestBed.createComponent(HomePageComponent);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
-    const background = element.querySelector<HTMLImageElement>('.home-hero__background');
-
-    expect(background?.getAttribute('src')).toBe('images/branding/home-background.webp');
     expect(element.querySelector('#home-title')?.textContent).toContain('UNA NUEVA ERA');
     expect(element.querySelector('.home-action--primary')).toBeNull();
     expect(element.querySelector('.home-action--secondary')?.getAttribute('href')).toBe(

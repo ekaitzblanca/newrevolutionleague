@@ -9,6 +9,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Team> teams { get; set; }
     public DbSet<Season> seasons { get; set; }
     public DbSet<Division> divisions { get; set; }
+    public DbSet<DivisionTeam> division_teams { get; set; }
+    public DbSet<DivisionTeamRoster> division_team_roster { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -40,6 +42,46 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity.HasOne(e => e.season)
                 .WithMany(e => e.divisions)
                 .HasForeignKey(e => e.id_season)
+                .OnDelete(DeleteBehavior.ClientNoAction);
+        });
+
+        modelBuilder.Entity<DivisionTeam>(entity =>
+        {
+            entity.HasKey(e => new { e.id_division, e.id_team });
+
+            entity.HasOne(e => e.division)
+                .WithMany(e => e.division_teams)
+                .HasForeignKey(e => e.id_division)
+                .OnDelete(DeleteBehavior.ClientNoAction);
+
+            entity.HasOne(e => e.team)
+                .WithMany(e => e.division_teams)
+                .HasForeignKey(e => e.id_team)
+                .OnDelete(DeleteBehavior.ClientNoAction);
+
+            entity.HasOne(e => e.manager_member)
+                .WithMany(e => e.managed_division_teams)
+                .HasForeignKey(e => e.manager)
+                .OnDelete(DeleteBehavior.ClientNoAction);
+
+            entity.HasOne(e => e.coach_member)
+                .WithMany(e => e.coached_division_teams)
+                .HasForeignKey(e => e.coach)
+                .OnDelete(DeleteBehavior.ClientNoAction);
+        });
+
+        modelBuilder.Entity<DivisionTeamRoster>(entity =>
+        {
+            entity.HasKey(e => new { e.id_division, e.id_team, e.id_member });
+
+            entity.HasOne(e => e.division_team)
+                .WithMany(e => e.division_team_roster)
+                .HasForeignKey(e => new { e.id_division, e.id_team })
+                .OnDelete(DeleteBehavior.ClientNoAction);
+
+            entity.HasOne(e => e.member)
+                .WithMany(e => e.division_team_roster)
+                .HasForeignKey(e => e.id_member)
                 .OnDelete(DeleteBehavior.ClientNoAction);
         });
     }

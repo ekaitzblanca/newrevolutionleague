@@ -15,4 +15,6 @@ public class Division
   public int number { get; set; }
 
   public Season? season { get; set; }
+
+  public List<DivisionTeam>? division_teams { get; set; }
 }

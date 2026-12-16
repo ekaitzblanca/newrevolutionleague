@@ -11,5 +11,5 @@ public class Season
   [Column("number")]
   public int number { get; set; }
 
-  public List<Division>? divisions { get; set; }
+  public List<Division> divisions { get; set; } = [];
 }

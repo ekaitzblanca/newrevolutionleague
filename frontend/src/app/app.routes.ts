@@ -1,4 +1,27 @@
-import { Routes } from '@angular/router';
+import { Routes, UrlMatcher } from '@angular/router';
+import { divisionSections } from './pages/division/division-sections';
+
+const loadDivisionPage = () =>
+  import('./pages/division/division-page.component').then((page) => page.DivisionPageComponent);
+
+const matchDivision: UrlMatcher = (segments) => {
+  const [seasonNumber, divisionNumber] = segments;
+  const positiveInteger = /^[1-9]\d*$/;
+
+  if (
+    !seasonNumber ||
+    !divisionNumber ||
+    !positiveInteger.test(seasonNumber.path) ||
+    !positiveInteger.test(divisionNumber.path)
+  ) {
+    return null;
+  }
+
+  return {
+    consumed: [seasonNumber, divisionNumber],
+    posParams: { seasonNumber, divisionNumber },
+  };
+};
 
 export const routes: Routes = [
   {
@@ -11,15 +34,11 @@ export const routes: Routes = [
     pathMatch: 'full',
     loadComponent: () => import('./pages/home/home-page.component').then((page) => page.HomePageComponent),
   },
-  { path: 'divisions', pathMatch: 'full', children: [] },
   {
-    path: 'divisions/:divisionSlug',
+    matcher: matchDivision,
     children: [
-      { path: '', pathMatch: 'full', children: [] },
-      { path: 'standings', pathMatch: 'full', children: [] },
-      { path: 'statistics', pathMatch: 'full', children: [] },
-      { path: 'teams', pathMatch: 'full', children: [] },
-      { path: 'schedule', pathMatch: 'full', children: [] },
+      { path: '', pathMatch: 'full', loadComponent: loadDivisionPage },
+      ...divisionSections.map((path) => ({ path, loadComponent: loadDivisionPage })),
     ],
   },
   { path: 'registrations', pathMatch: 'full', children: [] },

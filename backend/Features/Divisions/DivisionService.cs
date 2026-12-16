@@ -18,6 +18,9 @@ public interface IDivisionService
 
 public class DivisionService : IDivisionService
 {
+  private static readonly object DivisionMappingLock = new();
+  private static bool _divisionMappingRegistered;
+
   private readonly ApplicationDbContext _appDbContext;
 
   public DivisionService(ApplicationDbContext appDbContext)
@@ -40,13 +43,25 @@ public class DivisionService : IDivisionService
   {
     Division? division = await _appDbContext.divisions.AsNoTracking()
       .Include(division => division.season)
+      .Include(division => division.division_teams)
+        .ThenInclude(divisionTeam => divisionTeam.team)
+      .Include(division => division.division_teams)
+        .ThenInclude(divisionTeam => divisionTeam.manager_member)
+      .Include(division => division.division_teams)
+        .ThenInclude(divisionTeam => divisionTeam.coach_member)
+      .Include(division => division.division_teams)
+        .ThenInclude(divisionTeam => divisionTeam.division_team_roster)
+          .ThenInclude(rosterEntry => rosterEntry.member)
       .FirstOrDefaultAsync(division => division.id_season == id_season && division.id_division == id_division);
 
     if (division is null) throw new KeyNotFoundException($"Entity with ID {id_division} not found.");
 
-    DivisionDetailDto division_dto = division.Adapt<DivisionDetailDto>();
+    
+    TypeAdapterConfig<DivisionTeam, DivisionTeamDto>.NewConfig()
+      .Map(dest => dest.manager, src => src.manager_member)
+      .Map(dest => dest.coach, src => src.coach_member);
 
-    return division_dto;
+    return division.Adapt<DivisionDetailDto>();
   }
 
   public async Task<Guid> Create(Guid id_season, CreateDivisionCommand command)

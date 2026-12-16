@@ -16,4 +16,6 @@ public class Team
 
   [Column("logo")]
   public string? logo { get; set; }
+
+  public List<DivisionTeam>? division_teams { get; set; }
 }

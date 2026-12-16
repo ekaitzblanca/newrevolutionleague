@@ -307,16 +307,15 @@
 }
 
 .season-navigation__toggle {
-  display: inline-grid;
-  width: 1.5rem;
-  height: 2.5rem;
-  place-items: center;
+  gap: 0.5rem;
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--nrl-muted);
   cursor: pointer;
-  transition: color 160ms ease;
+}
+
+.season-navigation__toggle svg {
+  color: var(--nrl-muted);
 }
 
 .season-navigation__toggle:hover,
@@ -543,8 +542,7 @@
     display: flex;
   }
 
-  .navigation-link,
-  .season-navigation__link {
+  .navigation-link {
     min-height: 3rem;
   }
 
@@ -556,13 +554,12 @@
 
   .season-navigation {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
     gap: 0;
   }
 
   .season-navigation__toggle {
-    width: 2.5rem;
-    height: 3rem;
+    justify-content: space-between;
   }
 
   .season-options {

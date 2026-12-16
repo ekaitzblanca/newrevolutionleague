@@ -1,0 +1,230 @@
+:host {
+  display: block;
+}
+
+.teams-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.team-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 0.75rem;
+  background: #0c1220;
+  overflow-wrap: anywhere;
+}
+
+.team-identity,
+.team-details {
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+.team-identity {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 12% 15%, rgb(39 214 237 / 19%), transparent 72%),
+    #101827;
+}
+
+.team-mark {
+  display: grid;
+  width: min(100%, 13rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgb(39 214 237 / 30%);
+  border-radius: 0.8rem;
+  background: linear-gradient(145deg, #173848, #0d1426);
+  color: var(--division-cyan);
+  font-family: var(--division-display-font);
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 800;
+  text-align: center;
+}
+
+.team-mark img {
+  width: 85%;
+  height: 85%;
+  object-fit: contain;
+}
+
+.team-identity h2,
+.team-details h3,
+.team-staff dd,
+.teams-message {
+  margin: 0;
+}
+
+.team-tag,
+.team-staff dt,
+.teams-message {
+  color: var(--division-muted);
+}
+
+.team-staff {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
+  margin: 0.65rem 0 0;
+}
+
+.team-staff > div {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 0.45rem;
+  background: rgb(255 255 255 / 5%);
+}
+
+.team-identity h2 {
+  font-family: var(--division-display-font);
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  line-height: 1.1;
+}
+
+.team-tag {
+  display: inline-block;
+  margin-top: 0.35rem;
+}
+
+.team-staff dd {
+  margin-top: 0.2rem;
+  font-weight: 600;
+}
+
+.team-details {
+  border-inline-start: 1px solid rgb(255 255 255 / 12%);
+}
+
+.team-lineup {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-block-start: 1px solid rgb(255 255 255 / 12%);
+}
+
+.team-details h3 {
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.team-lineup > .teams-message {
+  margin-top: 0.75rem;
+}
+
+.team-staff dt,
+.team-tag,
+.roster-role {
+  font-size: 0.8rem;
+}
+
+.roster-group {
+  display: grid;
+  grid-template-columns: minmax(0, 6.75rem) minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+}
+
+.roster-group h4 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0.45rem;
+  border-radius: 0.45rem;
+  background: rgb(39 214 237 / 12%);
+  font-size: 0.83em;
+  text-align: center;
+}
+
+.roster-group h4 span {
+  color: var(--division-cyan);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.team-roster {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 0.45rem;
+  background: rgb(255 255 255 / 5%);
+  list-style: none;
+}
+
+.team-roster li {
+  display: flex;
+  min-height: 2rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  padding: 0.45rem 0.65rem;
+}
+
+.team-roster li + li {
+  border-block-start: 1px solid rgb(255 255 255 / 12%);
+}
+
+.roster-role {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border-radius: 1rem;
+  background: rgb(39 214 237 / 12%);
+  color: var(--division-cyan);
+}
+
+.roster-player {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.roster-name {
+  grid-column: 2;
+}
+
+.roster-captain {
+  color: var(--division-cyan);
+  text-align: center;
+}
+
+@media (max-width: 680px) {
+  .team-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .team-mark {
+    width: min(100%, 9rem);
+  }
+
+  .team-details {
+    border-block-start: 1px solid rgb(255 255 255 / 12%);
+    border-inline-start: 0;
+  }
+
+  @media (max-width: 430px) {
+    .roster-group {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.35rem;
+    }
+
+    .roster-group h4 {
+      flex-direction: row;
+      justify-content: space-between;
+      padding-inline: 0.65rem;
+      text-align: start;
+    }
+  }
+}

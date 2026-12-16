@@ -70,9 +70,9 @@ describe('SiteHeaderComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const navigationLinks = element.querySelectorAll<HTMLAnchorElement>('.navigation-link');
+    const navigationLinks = element.querySelectorAll<HTMLAnchorElement>('a.navigation-link');
     expect(navigationLinks[0].hasAttribute('aria-current')).toBe(false);
-    expect(navigationLinks[2].getAttribute('aria-current')).toBe('page');
+    expect(navigationLinks[1].getAttribute('aria-current')).toBe('page');
   });
 
   it('switches header labels when English is selected', () => {
@@ -105,6 +105,7 @@ describe('SiteHeaderComponent', () => {
     const fixture = createHeaderFixture();
     const element = fixture.nativeElement as HTMLElement;
     const router = TestBed.inject(Router);
+    await router.navigateByUrl('/home');
 
     element.querySelector<HTMLButtonElement>('.season-navigation__toggle')?.click();
     fixture.detectChanges();
@@ -115,7 +116,10 @@ describe('SiteHeaderComponent', () => {
     expect(seasonToggle?.textContent).toContain('Temporada 1');
 
     seasonToggle?.click();
+    await fixture.whenStable();
     fixture.detectChanges();
+    expect(router.url).toBe('/home');
+    expect(seasonsMenu?.querySelector('a:not(.division-option__link)')).toBeNull();
     const seasonDivisions = element.querySelector<HTMLElement>('#season-divisions-1');
     const divisionLinks = seasonDivisions?.querySelectorAll<HTMLAnchorElement>(
       '.division-option__link',
@@ -134,7 +138,9 @@ describe('SiteHeaderComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(router.url).toBe('/divisions/division-1');
+    expect(router.url).toBe('/1/1');
+    expect(router.routerState.snapshot.root.firstChild?.paramMap.get('seasonNumber')).toBe('1');
+    expect(router.routerState.snapshot.root.firstChild?.paramMap.get('divisionNumber')).toBe('1');
     expect(seasonsMenu?.hidden).toBe(true);
   });
 
@@ -189,7 +195,7 @@ describe('SiteHeaderComponent', () => {
   it('renders every configured season and its divisions without a fixed menu limit', () => {
     const fixture = createHeaderFixture([
       { id_season: 'season-1', number: 1, divisions: [{ id_division: 'division-1', number: 1 }] },
-      { id_season: 'season-2', number: 2, divisions: [{ id_division: 'division-2', number: 2 }] },
+      { id_season: 'season-2', number: 2, divisions: [{ id_division: 'division-2', number: 1 }] },
       { id_season: 'season-3', number: 3, divisions: [{ id_division: 'division-3', number: 3 }] },
     ]);
     const element = fixture.nativeElement as HTMLElement;
@@ -203,8 +209,10 @@ describe('SiteHeaderComponent', () => {
     fixture.detectChanges();
     expect(element.querySelectorAll('#season-divisions-2 .division-option__link')).toHaveLength(1);
     expect(element.querySelector('#season-divisions-2 .division-option__link')?.textContent).toContain(
-      'División 2',
+      'División 1',
     );
+    expect(element.querySelector('#season-divisions-1 a')?.getAttribute('href')).toBe('/1/1');
+    expect(element.querySelector('#season-divisions-2 a')?.getAttribute('href')).toBe('/2/1');
   });
 
   it('shows loading and error states when the public configuration is invalid', () => {

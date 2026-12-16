@@ -157,23 +157,15 @@
           (focusin)="openDivisionMenu()"
           (focusout)="closeDivisionMenu($event)"
         >
-          <a
-            class="navigation-link season-navigation__link"
-            routerLink="/divisions"
-            routerLinkActive="navigation-link--active"
-            ariaCurrentWhenActive="page"
-            (click)="closeMenus()"
-          >
-            {{ copy().seasons }}
-          </a>
           <button
-            class="season-navigation__toggle"
+            class="navigation-link season-navigation__toggle"
             type="button"
             [attr.aria-label]="copy().toggleSeasons"
             [attr.aria-expanded]="divisionMenuOpen()"
             aria-controls="season-options"
             (click)="openDivisionMenu()"
           >
+            {{ copy().seasons }}
             <svg aria-hidden="true" viewBox="0 0 12 12">
               <path d="m2 4 4 4 4-4" />
             </svg>
@@ -227,7 +219,7 @@
                     <li class="division-option">
                       <a
                         class="division-option__link"
-                        [routerLink]="['/divisions', divisionSlug(division.number)]"
+                        [routerLink]="['/', season.number, division.number]"
                         routerLinkActive="division-option--active"
                         ariaCurrentWhenActive="page"
                         (click)="closeMenus()"

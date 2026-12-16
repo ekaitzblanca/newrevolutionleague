@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { map, Observable, shareReplay } from 'rxjs';
 import {
   NavigationConfig,
   NavigationDivision,
@@ -11,9 +11,13 @@ import { environment } from '../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class NavigationConfigService {
   private readonly http = inject(HttpClient);
+  private readonly config = this.http.get<unknown>(environment.apiSeasons).pipe(
+    map(parseNavigationConfig),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
 
   getNavigationConfig(): Observable<NavigationConfig> {
-    return this.http.get<unknown>(environment.apiSeasons).pipe(map(parseNavigationConfig));
+    return this.config;
   }
 }
 

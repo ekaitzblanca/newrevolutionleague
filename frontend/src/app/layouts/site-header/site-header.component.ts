@@ -186,10 +186,6 @@ export class SiteHeaderComponent {
     return `${this.copy().division} ${number}`;
   }
 
-  divisionSlug(number: number): string {
-    return `division-${number}`;
-  }
-
   preventUnavailableSocialLink(event: MouseEvent, url: string | null): void {
     if (!url) {
       event.preventDefault();

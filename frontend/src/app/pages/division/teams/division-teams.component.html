@@ -1,0 +1,82 @@
+@let result = state();
+@switch (result.status) {
+  @case ('loading') {
+    <p class="teams-message" role="status">{{ copy().loading }}</p>
+  }
+  @case ('not-found') {
+    <p class="teams-message">{{ copy().notFound }}</p>
+  }
+  @case ('error') {
+    <p class="teams-message" role="alert">{{ copy().error }}</p>
+  }
+  @case ('loaded') {
+    @if (teamCards().length) {
+      <div class="teams-grid">
+        @for (team of teamCards(); track team.id) {
+          <article class="team-card">
+            <header class="team-identity">
+              <span class="team-mark">
+                @if (team.logo) {
+                  <img [src]="team.logo" width="208" height="208" loading="lazy" alt="" />
+                } @else {
+                  {{ team.tag }}
+                }
+              </span>
+              <div>
+                <h2>{{ team.name }}</h2>
+                @if (team.logo) {
+                  <span class="team-tag">{{ team.tag }}</span>
+                }
+              </div>
+            </header>
+            <div class="team-details">
+              <div>
+                <h3>{{ copy().staff }}</h3>
+                <dl class="team-staff">
+                  <div>
+                    <dt><span aria-hidden="true">💼</span> {{ copy().manager }}</dt>
+                    <dd>{{ team.manager }}</dd>
+                  </div>
+                  @if (team.coach) {
+                    <div>
+                      <dt><span aria-hidden="true">📋</span> {{ copy().coach }}</dt>
+                      <dd>{{ team.coach }}</dd>
+                    </div>
+                  }
+                </dl>
+              </div>
+              <div class="team-lineup">
+                <h3>{{ copy().roster }}</h3>
+                @for (group of team.rosterGroups; track group.key) {
+                  <div class="roster-group">
+                    <h4>
+                      {{ copy()[group.key] }}
+                      <span>{{ group.members.length }}</span>
+                    </h4>
+                    <ul class="team-roster">
+                      @for (member of group.members; track member.id) {
+                        <li>
+                          <span class="roster-player">
+                            @if (member.isCaptain && !member.hasLeft) {
+                              <span class="roster-captain" role="img" [attr.aria-label]="copy().captain">★</span>
+                            }
+                            <span class="roster-name">{{ member.nickname }}</span>
+                          </span>
+                          <span class="roster-role">{{ copy()[group.role] }}</span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                } @empty {
+                  <p class="teams-message">{{ copy().emptyRoster }}</p>
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="teams-message">{{ copy().empty }}</p>
+    }
+  }
+}

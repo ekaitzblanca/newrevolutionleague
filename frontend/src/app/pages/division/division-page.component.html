@@ -1,0 +1,55 @@
+<main class="division-page">
+  <h1 class="division-heading">
+    <span class="division-season">{{ copy().season }} {{ seasonNumber() }}</span>
+    <span class="division-separator">→</span>
+    <span>{{ copy().division }} {{ divisionNumber() }}</span>
+  </h1>
+
+  <nav class="division-navigation" [attr.aria-label]="copy().navigation">
+    @for (section of sections; track section) {
+      <a
+        [routerLink]="['/', seasonNumber(), divisionNumber(), section]"
+        [attr.aria-current]="section === activeSection ? 'page' : null"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          @switch (section) {
+            @case ('teams') {
+              <circle cx="9" cy="8" r="3" />
+              <path d="M3 19v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m4 8v-2a5 5 0 0 0-3-4" />
+            }
+            @case ('standings') {
+              <path d="M3 20v-6h5v6M8 20V8h8v12m0 0V12h5v8H3" />
+            }
+            @case ('statistics') {
+              <path d="M3 4v16h18M7 15l4-5 4 2 5-6" />
+            }
+            @case ('schedule') {
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3m-10 3h3" />
+            }
+          }
+        </svg>
+        <span>{{ copy().sections[section] }}</span>
+      </a>
+    }
+  </nav>
+
+  @if (activeSection === 'teams') {
+    @if (seasonNumber(); as season) {
+      @if (divisionNumber(); as division) {
+        <app-division-teams [seasonNumber]="season" [divisionNumber]="division" />
+      }
+    }
+  } @else {
+    <section class="division-panel" aria-labelledby="division-section-title">
+      <h2 id="division-section-title">{{ copy().sections[activeSection] }}</h2>
+      <div class="division-panel__notice">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5m0-8h.01" />
+        </svg>
+        <p>{{ copy().unavailable }}</p>
+      </div>
+    </section>
+  }
+</main>
