@@ -1,0 +1,7 @@
+namespace NewRevolutionLeague.Features.Seasons.Dtos;
+
+public class SeasonDto
+{
+  public Guid id_season { get; set; }
+  public int number { get; set; }
+}

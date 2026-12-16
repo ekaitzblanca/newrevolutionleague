@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using NewRevolutionLeague.Features.Divisions;
 using NewRevolutionLeague.Features.Members;
+using NewRevolutionLeague.Features.Seasons;
+using NewRevolutionLeague.Features.Teams;
 using NewRevolutionLeague.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,7 +16,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         builder.Configuration.GetConnectionString("NewRevolutionLeagueDB")
         ));
 
-builder.Services.AddScoped<IMembersService, MembersService>();
+builder.Services.AddScoped<IMemberService, MemberService>();
+builder.Services.AddScoped<ITeamService, TeamService>();
+builder.Services.AddScoped<ISeasonService, SeasonService>();
+builder.Services.AddScoped<IDivisionService, DivisionService>();
 
 var app = builder.Build();
 

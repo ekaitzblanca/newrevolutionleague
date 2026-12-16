@@ -1,70 +1,100 @@
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
 using NewRevolutionLeague.Features.Members;
-using NewRevolutionLeague.Features.Members.Command;
-using NewRevolutionLeague.Features.Members.Dto;
-using NewRevolutionLeague.Features.Members.Request;
+using NewRevolutionLeague.Features.Members.Commands;
+using NewRevolutionLeague.Features.Members.Dtos;
+using NewRevolutionLeague.Features.Members.Requests;
+using System.ComponentModel;
 
 namespace NewRevolutionLeague.Controllers;
 
 [Route("[controller]")]
 [ApiController]
-public sealed class MembersController : ControllerBase
+public class MembersController : ControllerBase
 {
-    private readonly IMembersService _membersService;
+  private readonly IMemberService _memberService;
 
-    public MembersController(IMembersService membersService)
+  public MembersController(IMemberService memberService)
+  {
+    _memberService = memberService;
+  }
+
+  [HttpGet]
+  public async Task<ActionResult<List<MemberDto>>> Get()
+  {
+    try
     {
-        _membersService = membersService;
-    }
+      List<MemberDto> members_dto = await _memberService.Get();
 
-    /// <summary>Gets all members.</summary>
-    [HttpGet]
-    public async Task<ActionResult<List<MemberDto>>> Get()
+      return members_dto;
+    }
+    catch (Exception ex)
     {
-        List<MemberDto> members = await _membersService.GetAllAsync();
-        return members;
+      return StatusCode(500, ex.InnerException?.ToString() ?? ex.ToString());
     }
+  }
 
-    /// <summary>Gets a member by identifier.</summary>
-    [HttpGet("{id_member:guid}")]
-    public async Task<ActionResult<MemberDto>> GetById(Guid id_member)
+  [HttpGet("{id_member}")]
+  public async Task<ActionResult<MemberDto>> Get(Guid id_member)
+  {
+    try
     {
-        MemberDto? member = await _membersService.GetByIdAsync(id_member);
-        if (member is null)
-        {
-            return NotFound();
-        }
+      MemberDto member_dto = await _memberService.Get(id_member);
 
-        return member;
+      return member_dto;
     }
-
-    /// <summary>Creates a member and returns its identifier.</summary>
-    [HttpPost]
-    public async Task<Guid> Create([FromBody] CreateMemberRequest request)
+    catch (Exception ex)
     {
-        CreateMemberCommand command = request.Adapt<CreateMemberCommand>();
-        return await _membersService.CreateAsync(command);
+      return StatusCode(500, ex.InnerException?.ToString() ?? ex.ToString());
     }
+  }
 
-    /// <summary>Replaces a member's details and returns its identifier.</summary>
-    [HttpPut("{id_member:guid}")]
-    public async Task<ActionResult<Guid>> Update(Guid id_member, [FromBody] UpdateMemberRequest request)
+  [HttpPost]
+  public async Task<ActionResult<Guid>> Create([FromBody] CreateMemberRequest request)
+  {
+    try
     {
-        UpdateMemberCommand command = request.Adapt<UpdateMemberCommand>();
-        bool updated = await _membersService.UpdateAsync(id_member, command);
-        if (!updated)
-        {
-            return NotFound();
-        }
+      CreateMemberCommand command = request.Adapt<CreateMemberCommand>();
 
-        return id_member;
+      Guid id_created = await _memberService.Create(command);
+
+      return id_created;
     }
-
-    /// <summary>Returns whether a member was deleted.</summary>
-    [HttpDelete("{id_member:guid}")]
-    public async Task<bool> Delete(Guid id_member)
+    catch (Exception ex)
     {
-        return await _membersService.DeleteAsync(id_member);
+      return StatusCode(500, ex.InnerException?.ToString() ?? ex.ToString());
     }
+  }
+
+  [HttpPut("{id_member}")]
+  public async Task<ActionResult<Guid>> Update(Guid id_member, [FromBody] UpdateMemberRequest request)
+  {
+    try
+    {
+      UpdateMemberCommand command = request.Adapt<UpdateMemberCommand>();
+
+      Guid id_updated = await _memberService.Update(id_member, command);
+
+      return id_updated;
+    }
+    catch (Exception ex)
+    {
+      return StatusCode(500, ex.InnerException?.ToString() ?? ex.ToString());
+    }
+  }
+
+  [HttpDelete("{id_member}")]
+  public async Task<ActionResult<bool>> Delete(Guid id_member)
+  {
+    try
+    {
+      bool is_deleted = await _memberService.Delete(id_member);
+
+      return is_deleted;
+    }
+    catch (Exception ex)
+    {
+      return StatusCode(500, ex.InnerException?.ToString() ?? ex.ToString());
+    }
+  }
 }

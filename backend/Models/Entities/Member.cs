@@ -1,10 +1,22 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace NewRevolutionLeague.Models.Entities;
 
-public sealed class Member()
+[Table("members")]
+public class Member
 {
-    public Guid id_member { get; set; }
-    public string nickname { get; set; }
-    public string discord { get; set; }
-    public string? platform { get; set; }
-    public string? platform_id { get; set; }
+  [Column("id_member")]
+  public Guid id_member { get; set; }
+
+  [Column("nickname")]
+  public string nickname { get; set; }
+
+  [Column("discord")]
+  public string discord { get; set; }
+
+  [Column("platform")]
+  public string? platform { get; set; }
+
+  [Column("platform_id")]
+  public string? platform_id { get; set; }
 }

@@ -60,9 +60,9 @@ backend/
 ├── Documentation/               # Decisiones y documentación técnica
 ├── Features/
 │   └── FeatureX/
-│       ├── Command/             # Operaciones internas de escritura
-│       ├── Dto/                 # Contratos de salida
-│       ├── Request/             # Entradas, filtros y parámetros de la API
+│       ├── Commands/            # Operaciones internas de escritura
+│       ├── Dtos/                # Contratos de salida
+│       ├── Requests/            # Entradas, filtros y parámetros de la API
 │       └── FeatureXService.cs
 ├── Infrastructure/             # Configuración técnica e integraciones
 ├── Models/
@@ -92,3 +92,5 @@ Aplica Clean Architecture de forma pragmática y por funcionalidades, dentro de 
 | Conversión de objetos y proyecciones | [backend-mapster](.agents/skills/backend-mapster/SKILL.md) |
 | Validación, errores y logging | [backend-validation](.agents/skills/backend-validation/SKILL.md) |
 | Permisos, secretos y configuración | [backend-security](.agents/skills/backend-security/SKILL.md) |
+
+Para un CRUD nuevo, toma [MembersController](backend/Controllers/MembersController.cs) y [MemberService](backend/Features/Members/MemberService.cs) como referencia de estructura y firmas. Las skills indican qué comportamiento no se debe trasladar automáticamente.
