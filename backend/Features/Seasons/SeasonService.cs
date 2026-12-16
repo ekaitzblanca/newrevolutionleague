@@ -27,7 +27,9 @@ public class SeasonService : ISeasonService
 
   public async Task<List<SeasonDto>> Get()
   {
-    List<Season> seasons = await _appDbContext.seasons.AsNoTracking().ToListAsync();
+    List<Season> seasons = await _appDbContext.seasons.AsNoTracking()
+      .Include(season => season.divisions)
+      .ToListAsync();
 
     List<SeasonDto> seasons_dto = seasons.Adapt<List<SeasonDto>>();
 
@@ -37,6 +39,7 @@ public class SeasonService : ISeasonService
   public async Task<SeasonDto> Get(Guid id_season)
   {
     Season? season = await _appDbContext.seasons.AsNoTracking()
+      .Include(season => season.divisions)
       .FirstOrDefaultAsync(season => season.id_season == id_season);
 
     if (season is null) throw new KeyNotFoundException($"Entity with ID {id_season} not found.");

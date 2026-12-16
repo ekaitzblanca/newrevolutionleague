@@ -27,9 +27,9 @@ public class DivisionsController : ControllerBase
   }
 
   [HttpGet("{id_division}")]
-  public async Task<ActionResult<DivisionDto>> GetById(Guid id_season, Guid id_division)
+  public async Task<ActionResult<DivisionDetailDto>> GetById(Guid id_season, Guid id_division)
   {
-    DivisionDto division_dto = await _divisionService.GetById(id_season, id_division);
+    DivisionDetailDto division_dto = await _divisionService.GetById(id_season, id_division);
 
     return division_dto;
   }

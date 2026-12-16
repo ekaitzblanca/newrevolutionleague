@@ -10,7 +10,7 @@ namespace NewRevolutionLeague.Features.Divisions;
 public interface IDivisionService
 {
   Task<List<DivisionDto>> Get(Guid id_season);
-  Task<DivisionDto> GetById(Guid id_season, Guid id_division);
+  Task<DivisionDetailDto> GetById(Guid id_season, Guid id_division);
   Task<Guid> Create(Guid id_season, CreateDivisionCommand command);
   Task<Guid> Update(Guid id_season, Guid id_division, UpdateDivisionCommand command);
   Task<bool> Delete(Guid id_season, Guid id_division);
@@ -29,7 +29,6 @@ public class DivisionService : IDivisionService
   {
     List<Division> divisions = await _appDbContext.divisions.AsNoTracking()
       .Where(division => division.id_season == id_season)
-      .Include(division => division.season)
       .ToListAsync();
 
     List<DivisionDto> divisions_dto = divisions.Adapt<List<DivisionDto>>();
@@ -37,7 +36,7 @@ public class DivisionService : IDivisionService
     return divisions_dto;
   }
 
-  public async Task<DivisionDto> GetById(Guid id_season, Guid id_division)
+  public async Task<DivisionDetailDto> GetById(Guid id_season, Guid id_division)
   {
     Division? division = await _appDbContext.divisions.AsNoTracking()
       .Include(division => division.season)
@@ -45,7 +44,7 @@ public class DivisionService : IDivisionService
 
     if (division is null) throw new KeyNotFoundException($"Entity with ID {id_division} not found.");
 
-    DivisionDto division_dto = division.Adapt<DivisionDto>();
+    DivisionDetailDto division_dto = division.Adapt<DivisionDetailDto>();
 
     return division_dto;
   }

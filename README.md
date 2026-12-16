@@ -34,6 +34,21 @@ Member objects use the database column names: `id_member`, `nickname`, `discord`
 
 The teams CRUD uses the existing `public.teams` table and is available without authorization in all environments. `GET /Teams` returns all teams without pagination. `POST /Teams` requires `name` and `tag`, accepts an optional `logo`, and returns the PostgreSQL-generated `id_team` UUID. `GET /Teams/{id_team}` returns the team; `PUT /Teams/{id_team}` preserves omitted or `null` fields and returns the UUID. `DELETE /Teams/{id_team}` returns `true` on success. Requests with a valid UUID for a missing team return `404`.
 
-The seasons CRUD uses the existing `public.seasons` table and is available without authorization in all environments. `GET /Seasons` returns all seasons without pagination. `POST /Seasons` requires the integer `number` and returns the PostgreSQL-generated `id_season` UUID. `GET /Seasons/{id_season}` returns the season; `PUT /Seasons/{id_season}` returns its UUID and preserves `number` when omitted or `null`. `DELETE /Seasons/{id_season}` returns `true` on success. Requests with a valid UUID for a missing season return `404`.
+The seasons CRUD uses the existing `public.seasons` table and is available without authorization in all environments. `GET /Seasons` returns all seasons without pagination, and `GET /Seasons/{id_season}` returns one season; both include a `divisions` array containing each division's `id_division` and `number`. `POST /Seasons` requires the integer `number` and returns the PostgreSQL-generated `id_season` UUID. `PUT /Seasons/{id_season}` returns its UUID and preserves `number` when omitted or `null`. `DELETE /Seasons/{id_season}` returns `true` on success. Requests with a valid UUID for a missing season return `404`.
 
-The divisions CRUD uses the existing `public.divisions` table and is available without authorization in all environments. `GET /Divisions/{id_season}` lists only that season's divisions, without pagination. `POST /Divisions/{id_season}` takes the existing season UUID from the path and an integer `number` in the body, and returns the generated `id_division` UUID. `GET /Divisions/{id_season}/{id_division}` returns one division. Both GET responses include the related `season` object with its `id_season` and `number`; `id_season` is not repeated at the top level. `PUT /Divisions/{id_season}/{id_division}` updates only `number` when supplied and returns the UUID. `DELETE /Divisions/{id_season}/{id_division}` returns `true` on success. Requests for a division that does not belong to the specified season return `404`.
+The divisions CRUD uses the existing `public.divisions` table and is available without authorization in all environments. `GET /Divisions/{id_season}` lists only that season's divisions, without pagination, and returns `id_division` and `number`. `POST /Divisions/{id_season}` takes the existing season UUID from the path and an integer `number` in the body, and returns the generated `id_division` UUID. `GET /Divisions/{id_season}/{id_division}` returns one division, including the related `season` object with its `id_season` and `number`; `id_season` is not repeated at the top level. `PUT /Divisions/{id_season}/{id_division}` updates only `number` when supplied and returns the UUID. `DELETE /Divisions/{id_season}/{id_division}` returns `true` on success. Requests for a division that does not belong to the specified season return `404`.
+
+### Deploying the backend to Render
+
+The backend Docker image is defined in [`backend/Dockerfile`](./backend/Dockerfile). Create a Render Web Service using the repository's `main` branch and configure:
+
+- Runtime: Docker
+- Root Directory: `backend`
+- Dockerfile Path: `Dockerfile`
+- Docker Build Context Directory: `.`
+- Port: `10000`
+- Auto-Deploy: disabled; GitHub Actions triggers deployments after a successful build
+
+Set `ConnectionStrings__NewRevolutionLeagueDB` as a secret environment variable on the Render service. In GitHub, add the Render deploy hook URL as the repository Actions secret `RENDER_DEPLOY_HOOK_URL`. Never commit either value. The backend workflow builds the .NET project and Docker image on pull requests and pushes to `main`; after a successful push build, it triggers Render to deploy that exact commit. No backend test project exists yet, so the workflow currently validates by building.
+
+The current CRUD endpoints do not require authentication and Swagger is enabled in all environments. Deploying this API publicly therefore exposes its write and delete operations to anyone who can reach it. Add authorization before using it with production data. Configure CORS for the GitHub Pages origin before calling the API from the browser.
