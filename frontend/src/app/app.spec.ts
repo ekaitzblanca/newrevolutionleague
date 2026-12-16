@@ -4,13 +4,23 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Router, provideRouter } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
+import { environment } from './environments/environment';
 
 function createAppFixture() {
   const fixture = TestBed.createComponent(App);
   fixture.detectChanges();
   TestBed.inject(HttpTestingController)
-    .expectOne('data/league-config.json')
-    .flush({ seasons: [{ number: 1, divisions: [{ number: 1 }, { number: 2 }] }] });
+    .expectOne(environment.apiSeasons)
+    .flush([
+      {
+        id_season: 'season-1',
+        number: 1,
+        divisions: [
+          { id_division: 'division-1', number: 1 },
+          { id_division: 'division-2', number: 2 },
+        ],
+      },
+    ]);
   return fixture;
 }
 

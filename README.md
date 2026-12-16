@@ -14,6 +14,8 @@ npm start
 
 Open [localhost:4200](http://localhost:4200/). From `frontend/`, run `npm run build` to compile the app and `npm test -- --watch=false` to run the tests once.
 
+The navigation loads seasons and divisions from the API. Local development uses `http://localhost:5199`, so start the backend as well. Production builds use `https://newrevolutionleague.onrender.com`.
+
 GitHub Actions deploys the frontend to [GitHub Pages](https://ekaitzblanca.github.io/newrevolutionleague/) on pushes to `main`.
 
 ## Backend
@@ -51,4 +53,4 @@ The backend Docker image is defined in [`backend/Dockerfile`](./backend/Dockerfi
 
 Set `ConnectionStrings__NewRevolutionLeagueDB` as a secret environment variable on the Render service. In GitHub, add the Render deploy hook URL as the repository Actions secret `RENDER_DEPLOY_HOOK_URL`. Never commit either value. The backend workflow builds the .NET project and Docker image on pull requests and pushes to `main`; after a successful push build, it triggers Render to deploy that exact commit. No backend test project exists yet, so the workflow currently validates by building.
 
-The current CRUD endpoints do not require authentication and Swagger is enabled in all environments. Deploying this API publicly therefore exposes its write and delete operations to anyone who can reach it. Add authorization before using it with production data. Configure CORS for the GitHub Pages origin before calling the API from the browser.
+The current CRUD endpoints do not require authentication and Swagger is enabled in all environments. Deploying this API publicly therefore exposes its write and delete operations to anyone who can reach it. Add authorization before using it with production data. The API allows GET requests from the GitHub Pages origin and `http://localhost:4200` for frontend development.

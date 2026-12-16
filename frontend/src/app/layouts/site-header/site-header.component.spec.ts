@@ -3,27 +3,28 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { environment } from '../../environments/environment';
 import { SiteHeaderComponent } from './site-header.component';
 import { routes } from '../../app.routes';
-import { NavigationConfig } from '../../interfaces/navigation-config.interface';
 
-const DEFAULT_NAVIGATION_CONFIG: NavigationConfig = {
-  seasons: [
-    {
-      number: 1,
-      divisions: [
-        { number: 1 },
-        { number: 2 },
-      ],
-    },
-  ],
-};
+const DEFAULT_SEASONS_RESPONSE = [
+  {
+    id_season: 'season-1',
+    number: 1,
+    divisions: [
+      { id_division: 'division-1', number: 1 },
+      { id_division: 'division-2', number: 2 },
+    ],
+  },
+];
 
 function createHeaderFixture(
-  config: NavigationConfig = DEFAULT_NAVIGATION_CONFIG,
+  seasonsResponse: object = DEFAULT_SEASONS_RESPONSE,
 ): ComponentFixture<SiteHeaderComponent> {
   const fixture = TestBed.createComponent(SiteHeaderComponent);
-  TestBed.inject(HttpTestingController).expectOne('data/league-config.json').flush(config);
+  TestBed.inject(HttpTestingController)
+    .expectOne(environment.apiSeasons)
+    .flush(seasonsResponse);
   fixture.detectChanges();
   return fixture;
 }
@@ -186,13 +187,11 @@ describe('SiteHeaderComponent', () => {
   });
 
   it('renders every configured season and its divisions without a fixed menu limit', () => {
-    const fixture = createHeaderFixture({
-      seasons: [
-        { number: 1, divisions: [{ number: 1 }] },
-        { number: 2, divisions: [{ number: 2 }] },
-        { number: 3, divisions: [{ number: 3 }] },
-      ],
-    });
+    const fixture = createHeaderFixture([
+      { id_season: 'season-1', number: 1, divisions: [{ id_division: 'division-1', number: 1 }] },
+      { id_season: 'season-2', number: 2, divisions: [{ id_division: 'division-2', number: 2 }] },
+      { id_season: 'season-3', number: 3, divisions: [{ id_division: 'division-3', number: 3 }] },
+    ]);
     const element = fixture.nativeElement as HTMLElement;
 
     element.querySelector<HTMLButtonElement>('.season-navigation__toggle')?.click();
@@ -212,7 +211,7 @@ describe('SiteHeaderComponent', () => {
     const fixture = TestBed.createComponent(SiteHeaderComponent);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    const request = TestBed.inject(HttpTestingController).expectOne('data/league-config.json');
+    const request = TestBed.inject(HttpTestingController).expectOne(environment.apiSeasons);
 
     element.querySelector<HTMLButtonElement>('.season-navigation__toggle')?.click();
     fixture.detectChanges();

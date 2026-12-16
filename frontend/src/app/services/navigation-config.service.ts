@@ -1,49 +1,72 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { NavigationConfig } from '../interfaces/navigation-config.interface';
+import {
+  NavigationConfig,
+  NavigationDivision,
+  NavigationSeason,
+} from '../interfaces/navigation-config.interface';
+import { environment } from '../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationConfigService {
   private readonly http = inject(HttpClient);
 
   getNavigationConfig(): Observable<NavigationConfig> {
-    return this.http.get<unknown>('data/league-config.json').pipe(
-      map((payload) => {
-        if (!isNavigationConfig(payload)) {
-          throw new Error('The league configuration has an invalid structure.');
-        }
-
-        return payload;
-      }),
-    );
+    return this.http.get<unknown>(environment.apiSeasons).pipe(map(parseNavigationConfig));
   }
 }
 
-function isNavigationConfig(value: unknown): value is NavigationConfig {
-  if (!isRecord(value) || !Array.isArray(value['seasons'])) {
-    return false;
+function parseNavigationConfig(value: unknown): NavigationConfig {
+  if (!Array.isArray(value)) {
+    throw new Error('The seasons API response has an invalid structure.');
   }
 
-  return value['seasons'].every((season) => {
-    if (
-      !isRecord(season) ||
-      typeof season['number'] !== 'number' ||
-      !Number.isInteger(season['number']) ||
-      season['number'] < 1 ||
-      !Array.isArray(season['divisions'])
-    ) {
-      return false;
-    }
+  return { seasons: value.map(parseSeason) };
+}
 
-    return season['divisions'].every(
-      (division) =>
-        isRecord(division) &&
-        typeof division['number'] === 'number' &&
-        Number.isInteger(division['number']) &&
-        division['number'] >= 1,
-    );
-  });
+function parseSeason(value: unknown): NavigationSeason {
+  if (!isRecord(value)) {
+    throw new Error('The seasons API response has an invalid structure.');
+  }
+
+  const id = value['id_season'];
+  const number = value['number'];
+  const divisions = value['divisions'];
+
+  if (
+    typeof id !== 'string' ||
+    id.length === 0 ||
+    !isPositiveInteger(number) ||
+    !Array.isArray(divisions)
+  ) {
+    throw new Error('The seasons API response has an invalid structure.');
+  }
+
+  return {
+    id,
+    number,
+    divisions: divisions.map(parseDivision),
+  };
+}
+
+function parseDivision(value: unknown): NavigationDivision {
+  if (!isRecord(value)) {
+    throw new Error('The seasons API response has an invalid structure.');
+  }
+
+  const id = value['id_division'];
+  const number = value['number'];
+
+  if (typeof id !== 'string' || id.length === 0 || !isPositiveInteger(number)) {
+    throw new Error('The seasons API response has an invalid structure.');
+  }
+
+  return { id, number };
+}
+
+function isPositiveInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

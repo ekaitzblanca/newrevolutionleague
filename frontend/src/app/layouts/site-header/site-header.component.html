@@ -189,7 +189,7 @@
             } @else if (navigationState.status === 'error') {
               <li class="season-options__empty" role="alert">{{ copy().seasonsError }}</li>
             } @else {
-            @for (season of navigationState.config.seasons; track season.number) {
+            @for (season of navigationState.config.seasons; track season.id) {
               <li
                 class="season-option"
                 (mouseenter)="openSeasonDivisions(season.number)"
@@ -223,7 +223,7 @@
                   "
                   [hidden]="expandedSeasonNumber() !== season.number"
                 >
-                    @for (division of season.divisions; track division.number) {
+                    @for (division of season.divisions; track division.id) {
                     <li class="division-option">
                       <a
                         class="division-option__link"
