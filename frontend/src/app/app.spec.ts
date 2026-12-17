@@ -141,8 +141,8 @@ describe('App', () => {
     expect(teams?.querySelector('dd')?.textContent).toBe('Manager');
     expect(teams?.querySelectorAll('dd')).toHaveLength(1);
     const groups = Array.from(teams?.querySelectorAll('.roster-group') ?? []);
-    expect(groups.map(group => group.querySelector('h4')?.textContent?.trim())).toEqual([
-      'Titulares 1', 'Suplentes 1', 'Exjugadores 1',
+    expect(groups.map(group => group.querySelector('h4 span:not([aria-hidden])')?.textContent)).toEqual([
+      'Titulares', 'Suplentes', 'Exjugadores',
     ]);
     expect(groups.map(group => group.querySelector('.roster-name')?.textContent)).toEqual([
       'Player', 'Reserve', 'Alumni',
@@ -151,7 +151,7 @@ describe('App', () => {
       icon.getAttribute('aria-label'),
     )).toEqual(['Capitán']);
     expect(groups.map(group => group.querySelector('.roster-role')?.textContent)).toEqual([
-      'Titular', 'Suplente', 'Exjugador',
+      undefined, undefined, 'Exjugador',
     ]);
     expect(teams?.textContent).not.toContain('not-for-display');
   });

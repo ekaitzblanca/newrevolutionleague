@@ -50,7 +50,8 @@ public class DivisionService : IDivisionService
       .Include(division => division.division_teams)
         .ThenInclude(divisionTeam => divisionTeam.coach_member)
       .Include(division => division.division_teams)
-        .ThenInclude(divisionTeam => divisionTeam.division_team_roster)
+        .ThenInclude(divisionTeam => divisionTeam.division_team_roster!
+          .Where(rosterEntry => rosterEntry.left_on == null))
           .ThenInclude(rosterEntry => rosterEntry.member)
       .FirstOrDefaultAsync(division => division.id_season == id_season && division.id_division == id_division);
 

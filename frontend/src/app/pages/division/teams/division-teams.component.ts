@@ -46,9 +46,9 @@ export class DivisionTeamsComponent {
     return state.teams.map(team => ({
       ...team,
       rosterGroups: ([
-        { key: 'starters', role: 'starter', members: team.roster.filter(member => !member.hasLeft && !member.isSubstitute) },
-        { key: 'substitutes', role: 'substitute', members: team.roster.filter(member => !member.hasLeft && member.isSubstitute) },
-        { key: 'formerPlayers', role: 'former', members: team.roster.filter(member => member.hasLeft) },
+        { key: 'starters', members: team.roster.filter(member => !member.hasLeft && !member.isSubstitute) },
+        { key: 'substitutes', members: team.roster.filter(member => !member.hasLeft && member.isSubstitute) },
+        { key: 'formerPlayers', members: team.roster.filter(member => member.hasLeft) },
       ] as const).filter(group => group.members.length),
     }));
   });
@@ -67,8 +67,6 @@ export class DivisionTeamsComponent {
     formerPlayers: 'Exjugadores',
     emptyRoster: 'Todavía no hay jugadores en la plantilla.',
     captain: 'Capitán',
-    starter: 'Titular',
-    substitute: 'Suplente',
     former: 'Exjugador',
   } : {
     loading: 'Loading teams...',
@@ -84,8 +82,6 @@ export class DivisionTeamsComponent {
     formerPlayers: 'Former players',
     emptyRoster: 'There are no players on this roster yet.',
     captain: 'Captain',
-    starter: 'Starter',
-    substitute: 'Substitute',
     former: 'Former player',
   });
 }

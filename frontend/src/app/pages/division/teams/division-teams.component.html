@@ -17,12 +17,12 @@
             <header class="team-identity">
               <span class="team-mark">
                 @if (team.logo) {
-                  <img [src]="team.logo" width="208" height="208" loading="lazy" alt="" />
+                  <img [src]="team.logo" width="320" height="320" loading="lazy" alt="" />
                 } @else {
                   {{ team.tag }}
                 }
               </span>
-              <div>
+              <div class="team-name">
                 <h2>{{ team.name }}</h2>
                 @if (team.logo) {
                   <span class="team-tag">{{ team.tag }}</span>
@@ -47,27 +47,40 @@
               </div>
               <div class="team-lineup">
                 <h3>{{ copy().roster }}</h3>
-                @for (group of team.rosterGroups; track group.key) {
-                  <div class="roster-group">
-                    <h4>
-                      {{ copy()[group.key] }}
-                      <span>{{ group.members.length }}</span>
-                    </h4>
-                    <ul class="team-roster">
-                      @for (member of group.members; track member.id) {
-                        <li>
-                          <span class="roster-player">
-                            @if (member.isCaptain && !member.hasLeft) {
-                              <span class="roster-captain" role="img" [attr.aria-label]="copy().captain">★</span>
+                @if (team.rosterGroups.length) {
+                  <div class="roster-groups">
+                    @for (group of team.rosterGroups; track group.key) {
+                      <div class="roster-group" [attr.data-group]="group.key">
+                        <h4>
+                          @switch (group.key) {
+                            @case ('starters') {
+                              <span aria-hidden="true">🚀</span>
                             }
-                            <span class="roster-name">{{ member.nickname }}</span>
-                          </span>
-                          <span class="roster-role">{{ copy()[group.role] }}</span>
-                        </li>
-                      }
-                    </ul>
+                            @case ('substitutes') {
+                              <span aria-hidden="true">🔄</span>
+                            }
+                          }
+                          <span>{{ copy()[group.key] }}</span>
+                        </h4>
+                        <ul class="team-roster">
+                          @for (member of group.members; track member.id) {
+                            <li>
+                              <span class="roster-player">
+                                @if (member.isCaptain && !member.hasLeft) {
+                                  <span class="roster-captain" role="img" [attr.aria-label]="copy().captain">★</span>
+                                }
+                                <span class="roster-name">{{ member.nickname }}</span>
+                              </span>
+                              @if (group.key === 'formerPlayers') {
+                                <span class="roster-role">{{ copy().former }}</span>
+                              }
+                            </li>
+                          }
+                        </ul>
+                      </div>
+                    }
                   </div>
-                } @empty {
+                } @else {
                   <p class="teams-message">{{ copy().emptyRoster }}</p>
                 }
               </div>
