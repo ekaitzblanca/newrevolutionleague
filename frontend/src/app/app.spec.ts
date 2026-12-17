@@ -147,8 +147,8 @@ describe('App', () => {
     expect(groups.map(group => group.querySelector('.roster-name')?.textContent)).toEqual([
       'Player', 'Reserve', 'Alumni',
     ]);
-    expect(Array.from(teams?.querySelectorAll('.roster-captain') ?? [], icon =>
-      icon.getAttribute('aria-label'),
+    expect(Array.from(teams?.querySelectorAll('.roster-captain') ?? [], badge =>
+      badge.textContent,
     )).toEqual(['Capitán']);
     expect(groups.map(group => group.querySelector('.roster-role')?.textContent)).toEqual([
       undefined, undefined, 'Exjugador',
