@@ -3,11 +3,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SiteLanguageService } from '../../services/site-language.service';
 import { divisionSections } from './division-sections';
+import { DivisionScheduleComponent } from './schedule/division-schedule.component';
 import { DivisionTeamsComponent } from './teams/division-teams.component';
 
 @Component({
   selector: 'app-division-page',
-  imports: [RouterLink, DivisionTeamsComponent],
+  imports: [RouterLink, DivisionTeamsComponent, DivisionScheduleComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './division-page.component.html',
   styleUrl: './division-page.component.css',

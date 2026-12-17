@@ -43,6 +43,8 @@ The seasons CRUD uses the existing `public.seasons` table and is available witho
 
 The divisions CRUD uses the existing `public.divisions` table and is available without authorization in all environments. `GET /Divisions/{id_season}` lists only that season's divisions, without pagination, and returns `id_division` and `number`. `POST /Divisions/{id_season}` takes the existing season UUID from the path and an integer `number` in the body, and returns the generated `id_division` UUID. `GET /Divisions/{id_season}/{id_division}` returns one division with its `season` and `division_teams`. Each division team includes its `team`, `manager`, optional `coach`, and `division_team_roster` with the `member` for each active entry (`left_on` is `null`). `PUT /Divisions/{id_season}/{id_division}` updates only `number` when supplied and returns the UUID. `DELETE /Divisions/{id_season}/{id_division}` returns `true` on success. Requests for a division that does not belong to the specified season return `404`.
 
+`GET /Divisions/{id_season}/{id_division}/matchdays` returns the division's calendar as a list of matchdays ordered by number, with matches ordered by scheduled date and then ID. An existing division with no matchdays returns `[]`; a division outside the specified season returns `404`. The calendar shows dates (no kickoff time is stored), match statuses and recorded forfeit winners. Numeric scores are not calculated yet.
+
 ### Deploying the backend to Render
 
 The backend Docker image is defined in [`backend/Dockerfile`](./backend/Dockerfile). Create a Render Web Service using the repository's `main` branch and configure:

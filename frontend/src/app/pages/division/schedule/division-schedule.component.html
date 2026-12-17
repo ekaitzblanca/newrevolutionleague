@@ -1,0 +1,69 @@
+@switch (state().status) {
+  @case ('loading') {
+    <p role="status">{{ copy().loading }}</p>
+  }
+  @case ('not-found') {
+    <p>{{ copy().notFound }}</p>
+  }
+  @case ('error') {
+    <p role="alert">{{ copy().error }}</p>
+  }
+  @case ('loaded') {
+    @if (matchday(); as day) {
+      <section class="schedule-card" aria-labelledby="schedule-matchday">
+        <header class="matchday-heading">
+          <h2 id="schedule-matchday" aria-live="polite">{{ copy().matchday }} {{ day.number }}</h2>
+          @if (matchdays().length > 1) {
+            <div class="matchday-controls">
+              <button type="button" [attr.aria-label]="copy().previous"
+                [disabled]="selectedIndex() === 0" (click)="changeMatchday(-1)">‹</button>
+              <button type="button" [attr.aria-label]="copy().next"
+                [disabled]="selectedIndex() === matchdays().length - 1" (click)="changeMatchday(1)">›</button>
+            </div>
+          }
+        </header>
+        @if (day.matches.length) {
+          <ul class="match-list">
+            @for (match of day.matches; track match.id) {
+              <li class="match">
+                <div class="match-team match-home">
+                  <span class="team-mark" aria-hidden="true">
+                    @if (match.home.logo) {
+                      <img [src]="match.home.logo" width="72" height="72" loading="lazy" alt="" />
+                    } @else {
+                      {{ match.home.tag }}
+                    }
+                  </span>
+                  <span>{{ match.home.name }}</span>
+                </div>
+                <div class="match-info">
+                  <span class="match-status" [attr.data-status]="match.status">{{ copy().status[match.status] }}</span>
+                  @if (match.scheduledAt; as date) {
+                    <span>{{ dateFormat().format(date) }}</span>
+                  }
+                  @if (match.status === 'FORFEIT' && match.forfeitWinner) {
+                    <span>{{ copy().winner }}: {{ match.forfeitWinner }}</span>
+                  }
+                </div>
+                <div class="match-team match-away">
+                  <span class="team-mark" aria-hidden="true">
+                    @if (match.away.logo) {
+                      <img [src]="match.away.logo" width="72" height="72" loading="lazy" alt="" />
+                    } @else {
+                      {{ match.away.tag }}
+                    }
+                  </span>
+                  <span>{{ match.away.name }}</span>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p>{{ copy().noMatches }}</p>
+        }
+      </section>
+    } @else {
+      <p>{{ copy().empty }}</p>
+    }
+  }
+}

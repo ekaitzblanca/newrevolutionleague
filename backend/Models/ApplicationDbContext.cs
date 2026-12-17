@@ -11,6 +11,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Division> divisions { get; set; }
     public DbSet<DivisionTeam> division_teams { get; set; }
     public DbSet<DivisionTeamRoster> division_team_roster { get; set; }
+    public DbSet<Matchday> matchdays { get; set; }
+    public DbSet<Match> matches { get; set; }
+    public DbSet<MatchGame> match_games { get; set; }
+    public DbSet<GamePlayer> game_players { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -81,6 +85,66 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
             entity.HasOne(e => e.member)
                 .WithMany(e => e.division_team_roster)
+                .HasForeignKey(e => e.id_member)
+                .OnDelete(DeleteBehavior.ClientNoAction);
+        });
+
+        modelBuilder.Entity<Matchday>(entity =>
+        {
+            entity.HasKey(e => e.id_matchday);
+            entity.Property(e => e.id_matchday).HasDefaultValueSql("gen_random_uuid()");
+
+            entity.HasOne(e => e.division)
+                .WithMany(e => e.matchdays)
+                .HasForeignKey(e => e.id_division)
+                .OnDelete(DeleteBehavior.ClientNoAction);
+        });
+
+        modelBuilder.Entity<Match>(entity =>
+        {
+            entity.HasKey(e => e.id_match);
+            entity.Property(e => e.id_match).HasDefaultValueSql("gen_random_uuid()");
+            entity.Property(e => e.status).HasConversion<string>();
+
+            entity.HasOne(e => e.matchday)
+                .WithMany(e => e.matches)
+                .HasForeignKey(e => e.id_matchday)
+                .OnDelete(DeleteBehavior.ClientNoAction);
+
+            entity.HasOne(e => e.team_home)
+                .WithMany(e => e.home_matches)
+                .HasForeignKey(e => e.id_team_home)
+                .OnDelete(DeleteBehavior.ClientNoAction);
+
+            entity.HasOne(e => e.team_away)
+                .WithMany(e => e.away_matches)
+                .HasForeignKey(e => e.id_team_away)
+                .OnDelete(DeleteBehavior.ClientNoAction);
+        });
+
+        modelBuilder.Entity<MatchGame>(entity =>
+        {
+            entity.HasKey(e => e.id_match_game);
+            entity.Property(e => e.id_match_game).HasDefaultValueSql("gen_random_uuid()");
+
+            entity.HasOne(e => e.match)
+                .WithMany(e => e.match_games)
+                .HasForeignKey(e => e.id_match)
+                .OnDelete(DeleteBehavior.ClientNoAction);
+        });
+
+        modelBuilder.Entity<GamePlayer>(entity =>
+        {
+            entity.HasKey(e => new { e.id_match_game, e.id_member });
+            entity.Property(e => e.side).HasConversion<string>();
+
+            entity.HasOne(e => e.match_game)
+                .WithMany(e => e.game_players)
+                .HasForeignKey(e => e.id_match_game)
+                .OnDelete(DeleteBehavior.ClientNoAction);
+
+            entity.HasOne(e => e.member)
+                .WithMany(e => e.game_players)
                 .HasForeignKey(e => e.id_member)
                 .OnDelete(DeleteBehavior.ClientNoAction);
         });

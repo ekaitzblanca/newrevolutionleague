@@ -17,4 +17,6 @@ public class Division
   public Season? season { get; set; }
 
   public List<DivisionTeam>? division_teams { get; set; }
+
+  public List<Matchday>? matchdays { get; set; }
 }

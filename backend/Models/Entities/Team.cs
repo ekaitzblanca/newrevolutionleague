@@ -18,4 +18,8 @@ public class Team
   public string? logo { get; set; }
 
   public List<DivisionTeam>? division_teams { get; set; }
+
+  public List<Match>? home_matches { get; set; }
+
+  public List<Match>? away_matches { get; set; }
 }

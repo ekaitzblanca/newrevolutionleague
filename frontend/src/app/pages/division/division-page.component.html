@@ -40,6 +40,12 @@
         <app-division-teams [seasonNumber]="season" [divisionNumber]="division" />
       }
     }
+  } @else if (activeSection === 'schedule') {
+    @if (seasonNumber(); as season) {
+      @if (divisionNumber(); as division) {
+        <app-division-schedule [seasonNumber]="season" [divisionNumber]="division" />
+      }
+    }
   } @else {
     <section class="division-panel" aria-labelledby="division-section-title">
       <h2 id="division-section-title">{{ copy().sections[activeSection] }}</h2>

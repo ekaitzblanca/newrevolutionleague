@@ -23,4 +23,5 @@ public class Member
   public List<DivisionTeam>? managed_division_teams { get; set; }
   public List<DivisionTeam>? coached_division_teams { get; set; }
   public List<DivisionTeamRoster>? division_team_roster { get; set; }
+  public List<GamePlayer>? game_players { get; set; }
 }

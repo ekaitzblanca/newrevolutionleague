@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using NewRevolutionLeague.Features.Divisions;
+using NewRevolutionLeague.Features.Schedule;
 using NewRevolutionLeague.Features.Members;
 using NewRevolutionLeague.Features.Seasons;
 using NewRevolutionLeague.Features.Teams;
@@ -26,6 +27,7 @@ builder.Services.AddScoped<IMemberService, MemberService>();
 builder.Services.AddScoped<ITeamService, TeamService>();
 builder.Services.AddScoped<ISeasonService, SeasonService>();
 builder.Services.AddScoped<IDivisionService, DivisionService>();
+builder.Services.AddScoped<IScheduleService, ScheduleService>();
 
 var app = builder.Build();
 

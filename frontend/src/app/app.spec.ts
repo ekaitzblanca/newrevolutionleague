@@ -97,9 +97,54 @@ describe('App', () => {
     fixture.detectChanges();
 
     expect(router.url).toBe('/2/1/schedule');
-    expect(element.querySelector('#division-section-title')?.textContent?.trim()).toBe('Calendario');
+    expect(element.querySelector('app-division-schedule')?.textContent).toContain('No se encontró la división');
     expect(element.querySelector('.division-navigation [aria-current="page"]')?.getAttribute('href'))
       .toBe('/2/1/schedule');
+  });
+
+  it('loads the real schedule contract and navigates between matchdays without inventing scores', async () => {
+    const fixture = createAppFixture();
+    await TestBed.inject(Router).navigateByUrl('/1/1/schedule');
+    fixture.detectChanges();
+    const schedule = (fixture.nativeElement as HTMLElement).querySelector('app-division-schedule')!;
+    expect(schedule.querySelector('[role="status"]')?.textContent).toContain('Cargando');
+
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${environment.apiDivisions}/season-1/division-1/matchdays`)
+      .flush([
+        { id_matchday: 'day-1', number: 1, matches: [{
+          id_match: 'match-1',
+          status: 'FORFEIT',
+          scheduled_at: '2026-12-19',
+          team_home: { name: 'Local', tag: 'L', logo: null },
+          team_away: { name: 'Visitante', tag: 'V', logo: null },
+          forfeit_winner: 'AWAY',
+          home_game_wins: null,
+          away_game_wins: null,
+        }] },
+        { id_matchday: 'day-2', number: 2, matches: [] },
+      ]);
+    fixture.detectChanges();
+
+    expect(schedule.querySelector('h2')?.textContent).toBe('Jornada 1');
+    expect(schedule.querySelector('.match-info')?.textContent).toMatch(/Incomparecencia.*19 dic.*Ganador: Visitante/s);
+    expect(schedule.textContent).not.toContain('0 - 0');
+    schedule.querySelector<HTMLButtonElement>('[aria-label="Jornada siguiente"]')?.click();
+    fixture.detectChanges();
+    expect(schedule.querySelector('h2')?.textContent).toBe('Jornada 2');
+    expect(schedule.textContent).toContain('no hay partidos');
+  });
+
+  it('shows a schedule error instead of showing an empty calendar on API failure', async () => {
+    const fixture = createAppFixture();
+    await TestBed.inject(Router).navigateByUrl('/1/1/schedule');
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${environment.apiDivisions}/season-1/division-1/matchdays`)
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-division-schedule [role="alert"]')
+      ?.textContent).toContain('No se pudo cargar el calendario');
   });
 
   it('resolves the division URL and shows its teams, staff, and player roles', async () => {

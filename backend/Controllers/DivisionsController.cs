@@ -4,6 +4,8 @@ using NewRevolutionLeague.Features.Divisions;
 using NewRevolutionLeague.Features.Divisions.Commands;
 using NewRevolutionLeague.Features.Divisions.Dtos;
 using NewRevolutionLeague.Features.Divisions.Requests;
+using NewRevolutionLeague.Features.Schedule;
+using NewRevolutionLeague.Features.Schedule.Dtos;
 
 namespace NewRevolutionLeague.Controllers;
 
@@ -12,10 +14,21 @@ namespace NewRevolutionLeague.Controllers;
 public class DivisionsController : ControllerBase
 {
   private readonly IDivisionService _divisionService;
+  private readonly IScheduleService _scheduleService;
 
-  public DivisionsController(IDivisionService divisionService)
+  public DivisionsController(IDivisionService divisionService, IScheduleService scheduleService)
   {
     _divisionService = divisionService;
+    _scheduleService = scheduleService;
+  }
+
+  [HttpGet("{id_division}/matchdays")]
+  public async Task<ActionResult<List<MatchdayDto>>> GetMatchdays(Guid id_season, Guid id_division)
+  {
+    List<MatchdayDto>? matchdays = await _scheduleService.Get(id_season, id_division);
+    if (matchdays is null) return NotFound();
+
+    return matchdays;
   }
 
   [HttpGet]
