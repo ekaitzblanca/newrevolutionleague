@@ -14,6 +14,10 @@ npm start
 
 Open [localhost:4200](http://localhost:4200/). From `frontend/`, run `npm run build` to compile the app and `npm test -- --watch=false` to run the tests once.
 
+The registration page keeps its form button disabled until `formUrl` in [RegistrationsPageComponent](./frontend/src/app/pages/registrations/registrations-page.component.ts) is set to the public Google Forms link.
+The header and registration help section share the official email, Discord invite, and X profile from [league-contact.ts](./frontend/src/app/league-contact.ts).
+The About menu links to the About page and the separate [Donations page](http://localhost:4200/donations), which displays the QR code in [qrcode.webp](./frontend/public/images/qrcode.webp).
+
 The navigation loads seasons and divisions from the API. Local development uses `http://localhost:5199`, so start the backend as well. Production builds use `https://newrevolutionleague.onrender.com`.
 
 GitHub Actions deploys the frontend to [GitHub Pages](https://ekaitzblanca.github.io/newrevolutionleague/) on pushes to `main`.

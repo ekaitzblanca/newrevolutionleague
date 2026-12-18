@@ -41,7 +41,24 @@ export const routes: Routes = [
       ...divisionSections.map((path) => ({ path, loadComponent: loadDivisionPage })),
     ],
   },
-  { path: 'registrations', pathMatch: 'full', children: [] },
-  { path: 'about', pathMatch: 'full', children: [] },
+  {
+    path: 'registrations',
+    pathMatch: 'full',
+    loadComponent: () =>
+      import('./pages/registrations/registrations-page.component').then(
+        (page) => page.RegistrationsPageComponent,
+      ),
+  },
+  {
+    path: 'about',
+    pathMatch: 'full',
+    loadComponent: () => import('./pages/about/about-page.component').then((page) => page.AboutPageComponent),
+  },
+  {
+    path: 'donations',
+    pathMatch: 'full',
+    loadComponent: () =>
+      import('./pages/donations/donations-page.component').then((page) => page.DonationsPageComponent),
+  },
   { path: '**', children: [] },
 ];

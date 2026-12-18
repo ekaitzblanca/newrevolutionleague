@@ -151,14 +151,14 @@
         </a>
 
         <div
-          class="season-navigation"
+          class="navigation-dropdown season-navigation"
           (mouseenter)="openDivisionMenu()"
           (mouseleave)="closeDivisionMenu()"
           (focusin)="openDivisionMenu()"
           (focusout)="closeDivisionMenu($event)"
         >
           <button
-            class="navigation-link season-navigation__toggle"
+            class="navigation-link navigation-dropdown__toggle season-navigation__toggle"
             type="button"
             [attr.aria-label]="copy().toggleSeasons"
             [attr.aria-expanded]="divisionMenuOpen()"
@@ -171,7 +171,7 @@
             </svg>
           </button>
           <ul
-            class="season-options"
+            class="navigation-dropdown__options season-options"
             id="season-options"
             [attr.aria-label]="copy().seasons"
             [hidden]="!divisionMenuOpen()"
@@ -248,15 +248,52 @@
         >
           {{ copy().registrations }}
         </a>
-        <a
-          class="navigation-link"
-          routerLink="/about"
-          routerLinkActive="navigation-link--active"
-          ariaCurrentWhenActive="page"
-          (click)="closeMenus()"
+        <div
+          class="navigation-dropdown"
+          routerLinkActive
+          #aboutNavigation="routerLinkActive"
+          (mouseenter)="openAboutMenu()"
+          (mouseleave)="closeAboutMenu()"
+          (focusout)="closeAboutMenu($event)"
+          (keydown.escape)="closeAboutMenu(); aboutToggle.focus()"
         >
-          {{ copy().about }}
-        </a>
+          <button
+            #aboutToggle
+            class="navigation-link navigation-dropdown__toggle about-navigation__toggle"
+            [class.navigation-link--active]="aboutNavigation.isActive"
+            type="button"
+            [attr.aria-expanded]="aboutMenuOpen()"
+            aria-controls="about-options"
+            (click)="openAboutMenu()"
+          >
+            {{ copy().about }}
+            <svg aria-hidden="true" viewBox="0 0 12 12">
+              <path d="m2 4 4 4 4-4" />
+            </svg>
+          </button>
+          <ul class="navigation-dropdown__options about-options" id="about-options" [hidden]="!aboutMenuOpen()">
+            <li>
+              <a
+                routerLink="/about"
+                routerLinkActive="about-option--active"
+                ariaCurrentWhenActive="page"
+                (click)="closeMenus()"
+              >
+                {{ copy().about }}
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/donations"
+                routerLinkActive="about-option--active"
+                ariaCurrentWhenActive="page"
+                (click)="closeMenus()"
+              >
+                {{ copy().donations }}
+              </a>
+            </li>
+          </ul>
+        </div>
       </nav>
     </div>
   </div>

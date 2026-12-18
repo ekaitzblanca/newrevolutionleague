@@ -1,0 +1,192 @@
+.registrations__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.55fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+}
+
+.registrations__panel--help {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  border-inline-start: 3px solid var(--info-page-cyan);
+}
+
+.registrations__help-icon {
+  display: grid;
+  width: clamp(2.25rem, 6vw, 3rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgb(39 214 237 / 38%);
+  border-radius: 0.6rem;
+  background: rgb(39 214 237 / 9%);
+  color: var(--info-page-cyan);
+}
+
+.registrations__intro {
+  font-size: clamp(1.25rem, 2.2vw, 1.375rem);
+}
+
+.registrations__rules {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-top: 1.2rem;
+  padding: 0.85rem;
+  border-inline-start: 2px solid var(--info-page-pink);
+  background: rgb(7 10 20 / 48%);
+  color: #ff8dcc;
+}
+
+.registrations__rules p {
+  margin: 0;
+}
+
+.registrations svg {
+  width: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+
+.registrations__action {
+  display: inline-flex;
+  box-sizing: border-box;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  max-width: 100%;
+  margin-top: 1.4rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--info-page-cyan);
+  border-radius: 0.4rem;
+  background: linear-gradient(110deg, #dcfaff, #9cebf6);
+  color: #092330;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+a.registrations__action:hover {
+  background: #e8fcff;
+}
+
+.registrations__action:focus-visible {
+  outline: 2px solid #f6f7fb;
+  outline-offset: 3px;
+}
+
+.registrations__action span::before {
+  content: '\2197';
+}
+
+.registrations__action:disabled {
+  border-color: rgb(39 214 237 / 40%);
+  background: rgb(39 214 237 / 10%);
+  color: #c6e7ee;
+  cursor: not-allowed;
+}
+
+.registrations__note {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+}
+
+.registrations__note::before {
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-inline-end: 0.45rem;
+  border-radius: 50%;
+  background: var(--info-page-cyan);
+  content: '';
+  vertical-align: 0.1em;
+}
+
+.registrations__art {
+  display: grid;
+  width: min(100%, 17rem);
+  aspect-ratio: 1;
+  place-items: center;
+  justify-self: center;
+  border: 1px solid rgb(39 214 237 / 24%);
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 19px, rgb(39 214 237 / 8%) 19px 20px),
+    repeating-linear-gradient(90deg, transparent 0 19px, rgb(39 214 237 / 8%) 19px 20px),
+    radial-gradient(circle, rgb(39 214 237 / 19%), transparent 72%);
+  color: var(--info-page-cyan);
+}
+
+.registrations__art svg {
+  width: 63%;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 0.7rem rgb(39 214 237 / 35%));
+  transform: rotate(-9deg);
+}
+
+.registrations__art-sheet {
+  fill: #101c2d;
+}
+
+.registrations__art-clip {
+  fill: #2d193b;
+  stroke: #ff8dcc;
+}
+
+.registrations__contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.2rem;
+}
+
+.registrations__contact {
+  display: inline-grid;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  place-items: center;
+  color: #f6f7fb;
+}
+
+.registrations__contact svg,
+.registrations__contact img {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+}
+
+.registrations__contact img {
+  filter: brightness(0) invert(1);
+}
+
+.registrations__contact:hover,
+.registrations__contact:focus-visible {
+  color: var(--info-page-pink);
+}
+
+.registrations__contact:hover img,
+.registrations__contact:focus-visible img {
+  filter: var(--nrl-pink-icon-filter);
+}
+
+.registrations__contact:focus-visible {
+  outline: 2px solid var(--info-page-cyan);
+  outline-offset: 2px;
+}
+
+@media (max-width: 45rem) {
+  .registrations__hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .registrations__art {
+    display: none;
+  }
+}

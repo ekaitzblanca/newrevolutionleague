@@ -1,0 +1,27 @@
+@let text = copy();
+
+<main class="info-page">
+  <div class="info-page__panel info-page__panel--hero donations">
+    <div class="donations__story">
+      <header>
+        <h1>{{ text.title }}</h1>
+        <p class="donations__subtitle">{{ text.subtitle }}</p>
+      </header>
+
+      @for (paragraph of text.paragraphs; track $index) {
+        <p>{{ paragraph }}</p>
+      }
+
+      <div class="donations__closing">
+        <p><strong>{{ text.closing }}</strong></p>
+        <p class="donations__note">{{ text.note }}</p>
+      </div>
+    </div>
+
+    <section class="donations__scan" aria-labelledby="donation-qr-title">
+      <h2 id="donation-qr-title">{{ text.qrTitle }}</h2>
+      <p>{{ text.qrInstructions }}</p>
+      <img class="donations__qr" src="images/qrcode.webp" width="500" height="500" [alt]="text.qrAlt" />
+    </section>
+  </div>
+</main>

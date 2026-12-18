@@ -1,0 +1,66 @@
+.info-page {
+  --info-page-pink: #f22ca5;
+  --info-page-cyan: #27d6ed;
+  --info-page-border: rgb(255 255 255 / 15%);
+  display: grid;
+  width: min(calc(100% - 2rem), 76rem);
+  gap: 1.25rem;
+  margin-inline: auto;
+  padding-block: clamp(1.5rem, 5vw, 4rem);
+  color: #f6f7fb;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: clamp(1.125rem, 1.8vw, 1.25rem);
+  line-height: 1.6;
+}
+
+.info-page__panel {
+  padding: clamp(1.15rem, 4vw, 3rem);
+  border: 1px solid var(--info-page-border);
+  border-radius: 0.75rem;
+  background: #0c1222;
+  box-shadow: 0 0.9rem 2.5rem rgb(0 0 0 / 30%);
+}
+
+.info-page__panel--hero {
+  background:
+    linear-gradient(90deg, var(--info-page-pink), var(--info-page-cyan)) top / 100% 3px no-repeat,
+    radial-gradient(ellipse at 90% 35%, rgb(39 214 237 / 13%), transparent 58%),
+    radial-gradient(ellipse at 0 0, rgb(242 44 165 / 17%), transparent 55%),
+    #101527;
+}
+
+h1,
+h2 {
+  margin: 0;
+  line-height: 1.15;
+}
+
+h1 {
+  font-family: 'Arial Black', Impact, sans-serif;
+  font-size: clamp(1.7rem, 5.5vw, 4.5rem);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+h1::after {
+  display: block;
+  width: 4rem;
+  height: 0.22rem;
+  margin-top: 0.5rem;
+  background: linear-gradient(90deg, var(--info-page-pink), var(--info-page-cyan));
+  content: '';
+  transform: skewX(-20deg);
+}
+
+h2 {
+  font-family: Bahnschrift, 'DIN Alternate', 'Arial Narrow', 'Segoe UI', sans-serif;
+  font-size: clamp(1.5rem, 3.2vw, 1.9rem);
+  font-weight: 700;
+}
+
+p {
+  margin: 0.85rem 0 0;
+  color: #d7dbe5;
+}

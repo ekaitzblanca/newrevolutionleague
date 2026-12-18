@@ -1,0 +1,21 @@
+@let text = copy();
+
+<main class="info-page">
+  <div class="info-page__panel info-page__panel--hero about__story">
+    <h1>{{ text.title }}</h1>
+
+    <section aria-labelledby="about-identity">
+      <h2 id="about-identity">{{ text.identityTitle }}</h2>
+      @for (paragraph of text.identity; track paragraph) {
+        <p>{{ paragraph }}</p>
+      }
+    </section>
+
+    <section class="about__purpose" aria-labelledby="about-purpose">
+      <h2 id="about-purpose">{{ text.purposeTitle }}</h2>
+      @for (paragraph of text.purpose; track paragraph) {
+        <p>{{ paragraph }}</p>
+      }
+    </section>
+  </div>
+</main>

@@ -1,0 +1,48 @@
+.donations {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.4rem, 4vw, 3.5rem);
+}
+
+.donations__subtitle {
+  margin-bottom: 1.25rem;
+  color: #ff9bd6;
+}
+
+.donations__closing {
+  margin-top: 1.3rem;
+  border-top: 1px solid var(--info-page-border);
+}
+
+.donations__note,
+.donations__scan p {
+  margin-top: 0.4rem;
+  color: #c1c6d3;
+  font-size: 1rem;
+}
+
+.donations__scan {
+  padding: clamp(0.9rem, 3vw, 1.5rem);
+  border: 1px solid var(--info-page-border);
+  border-radius: 0.6rem;
+  background: #151e32;
+  text-align: center;
+}
+
+.donations__qr {
+  display: block;
+  box-sizing: border-box;
+  width: min(100%, 17.5rem);
+  height: auto;
+  margin: 1rem auto 0;
+  padding: 0.75rem;
+  border-radius: 0.4rem;
+  background: #fff;
+}
+
+@media (max-width: 54rem) {
+  .donations {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

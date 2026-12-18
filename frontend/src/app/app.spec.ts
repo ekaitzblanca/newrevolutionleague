@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 import { environment } from './environments/environment';
+import { SiteLanguageService } from './services/site-language.service';
 
 function createAppFixture() {
   const fixture = TestBed.createComponent(App);
@@ -71,6 +72,67 @@ describe('App', () => {
       .flush({ division_teams: [] });
     expect(element.querySelector('app-home-page')).toBeNull();
     expect(element.querySelector('.page-background')).toBe(background);
+  });
+
+  it('shows localized registration instructions and disables the form until its URL is available', async () => {
+    const fixture = createAppFixture();
+    await TestBed.inject(Router).navigateByUrl('/registrations');
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const page = element.querySelector('app-registrations-page');
+
+    expect(page?.querySelector('h1')?.textContent?.trim()).toBe('Inscripciones');
+    expect(page?.querySelector('h2')?.textContent?.trim()).toBe('¿Tienes alguna duda?');
+    expect(page?.querySelector<HTMLButtonElement>('button')?.disabled).toBe(true);
+    expect(page?.querySelector('#registrations-form-unavailable')?.textContent).toContain(
+      'El formulario de inscripción todavía no está disponible.',
+    );
+
+    const contactLinks = Array.from(page?.querySelectorAll('.registrations__contacts a') ?? []);
+    expect(contactLinks.map((link) => [link.getAttribute('aria-label'), link.getAttribute('href')]))
+      .toEqual([
+        ['Correo electrónico', 'mailto:newrevolutionleaguerl@gmail.com'],
+        ['Discord', 'https://discord.gg/Zukwsdtbjk'],
+        ['X (Twitter)', 'https://x.com/newrevolutionrl'],
+      ]);
+    expect(contactLinks.every((link) => !link.textContent?.trim())).toBe(true);
+
+    TestBed.inject(SiteLanguageService).setLanguage('en');
+    fixture.detectChanges();
+
+    expect(page?.querySelector('h1')?.textContent?.trim()).toBe('Registration');
+    expect(page?.querySelector('button')?.textContent?.trim()).toBe('Open registration form');
+    expect(contactLinks[0]?.getAttribute('aria-label')).toBe('Email');
+  });
+
+  it('shows the About sections and keeps project support on the separate Donations page', async () => {
+    const fixture = createAppFixture();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/about');
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const about = element.querySelector('app-about-page');
+
+    expect(about?.querySelector('h1')?.textContent?.trim()).toBe('Conócenos');
+    expect(Array.from(about?.querySelectorAll('h2') ?? [], (heading) => heading.textContent?.trim()))
+      .toEqual(['¿Quiénes somos?', 'Nuestro propósito']);
+    expect(about?.textContent).not.toContain('Apoya nuestro proyecto');
+
+    await router.navigateByUrl('/donations');
+    fixture.detectChanges();
+    const page = element.querySelector('app-donations-page');
+
+    expect(page?.querySelector('h1')?.textContent?.trim()).toBe('Apoya nuestro proyecto');
+    const qr = page?.querySelector('img[alt="Código QR para donar a New Revolution League"]');
+    expect(qr?.getAttribute('src')).toBe('images/qrcode.webp');
+    expect(page?.querySelector('a[download]')).toBeNull();
+    expect(page?.textContent).toContain('Donar no es un requisito para participar en la competición.');
+
+    TestBed.inject(SiteLanguageService).setLanguage('en');
+    fixture.detectChanges();
+
+    expect(qr?.getAttribute('alt')).toBe('QR code to donate to New Revolution League');
+    expect(page?.textContent).toContain('You do not need to donate to take part in the competition.');
   });
 
   it('opens Teams by default and navigates to sections of the same division', async () => {

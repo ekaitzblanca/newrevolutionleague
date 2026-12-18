@@ -1,0 +1,9 @@
+.about__story {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+
+.about__purpose {
+  padding-block-start: clamp(1.25rem, 3vw, 2rem);
+  border-block-start: 1px solid var(--info-page-border);
+}

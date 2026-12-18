@@ -63,7 +63,12 @@ describe('SiteHeaderComponent', () => {
     expect(element.querySelector('.primary-navigation')?.textContent).toContain('Temporadas');
     expect(socialLinks).toHaveLength(4);
     expect(socialIcons).toHaveLength(4);
-    expect(Array.from(socialLinks).every((link) => !link.hasAttribute('href'))).toBe(true);
+    expect(Array.from(socialLinks, (link) => link.getAttribute('href'))).toEqual([
+      'https://discord.gg/Zukwsdtbjk',
+      null,
+      'https://x.com/newrevolutionrl',
+      null,
+    ]);
 
     await router.navigateByUrl('/registrations');
     fixture.detectChanges();
@@ -99,6 +104,42 @@ describe('SiteHeaderComponent', () => {
     fixture.detectChanges();
     expect(element.querySelector('.season-option__toggle')?.textContent).toContain('Season 1');
     expect(element.querySelector('.division-option__link')?.textContent).toContain('Division 1');
+  });
+
+  it('opens the About dropdown and navigates to the selected section', async () => {
+    const fixture = createHeaderFixture();
+    const element = fixture.nativeElement as HTMLElement;
+    const router = TestBed.inject(Router);
+    const toggle = element.querySelector<HTMLButtonElement>('.about-navigation__toggle')!;
+    const options = element.querySelector<HTMLElement>('#about-options')!;
+    const [overview, donations] = options.querySelectorAll<HTMLAnchorElement>('a');
+
+    expect(options.hidden).toBe(true);
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(overview.textContent?.trim()).toBe('Conócenos');
+    expect(donations.textContent?.trim()).toBe('Donaciones');
+
+    donations.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(options.hidden).toBe(true);
+
+    toggle.click();
+    fixture.detectChanges();
+    donations.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(router.url).toBe('/donations');
+    expect(options.hidden).toBe(true);
+    expect(donations.getAttribute('aria-current')).toBe('page');
+    expect(overview.hasAttribute('aria-current')).toBe(false);
+
+    toggle.click();
+    fixture.detectChanges();
+    overview.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/about');
   });
 
   it('expands a season to show divisions and navigates to a selected division', async () => {

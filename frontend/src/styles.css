@@ -1,3 +1,8 @@
+:root {
+  --nrl-pink-icon-filter: brightness(0) saturate(100%) invert(27%) sepia(88%) saturate(2399%)
+    hue-rotate(292deg) brightness(101%) contrast(93%);
+}
+
 html,
 body {
   min-height: 100%;

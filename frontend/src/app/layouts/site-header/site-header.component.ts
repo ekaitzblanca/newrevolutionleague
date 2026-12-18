@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { NavigationConfig } from '../../interfaces/navigation-config.interface';
+import { leagueContact } from '../../league-contact';
 import { NavigationConfigService } from '../../services/navigation-config.service';
 import { SiteLanguage, SiteLanguageService } from '../../services/site-language.service';
 
@@ -16,9 +17,9 @@ export interface HeaderSocialLink {
 }
 
 const DEFAULT_SOCIAL_LINKS: readonly HeaderSocialLink[] = [
-  { name: 'Discord', platform: 'discord', url: null },
+  { name: 'Discord', platform: 'discord', url: leagueContact.discord },
   { name: 'Twitch', platform: 'twitch', url: null },
-  { name: 'X', platform: 'x', url: null },
+  { name: 'X', platform: 'x', url: leagueContact.x },
   { name: 'YouTube', platform: 'youtube', url: null },
 ];
 
@@ -51,12 +52,14 @@ export class SiteHeaderComponent {
   readonly languageMenuOpen = signal(false);
   readonly mobileMenuOpen = signal(false);
   readonly divisionMenuOpen = signal(false);
+  readonly aboutMenuOpen = signal(false);
   readonly expandedSeasonNumber = signal<number | null>(null);
 
   readonly copy = computed(() =>
     this.language() === 'es'
       ? {
           about: 'Conócenos',
+          donations: 'Donaciones',
           closeMenu: 'Cerrar menú',
           seasons: 'Temporadas',
           season: 'Temporada',
@@ -79,6 +82,7 @@ export class SiteHeaderComponent {
         }
       : {
           about: 'About us',
+          donations: 'Donations',
           closeMenu: 'Close menu',
           seasons: 'Seasons',
           season: 'Season',
@@ -101,7 +105,7 @@ export class SiteHeaderComponent {
         },
   );
 
-  readonly contactEmail = input<string | null>('newrevolutionleaguerl@gmail.com');
+  readonly contactEmail = input<string | null>(leagueContact.email);
   readonly socialLinks = input<readonly HeaderSocialLink[]>(DEFAULT_SOCIAL_LINKS);
   readonly socialIconPaths: Readonly<Record<HeaderSocialPlatform, string>> = {
     discord: 'images/social/discord.svg',
@@ -118,12 +122,14 @@ export class SiteHeaderComponent {
   toggleLanguageMenu(): void {
     this.languageMenuOpen.update((open) => !open);
     this.divisionMenuOpen.set(false);
+    this.aboutMenuOpen.set(false);
     this.expandedSeasonNumber.set(null);
   }
 
   toggleMobileMenu(): void {
     this.mobileMenuOpen.update((open) => !open);
     this.divisionMenuOpen.set(false);
+    this.aboutMenuOpen.set(false);
     this.expandedSeasonNumber.set(null);
   }
 
@@ -133,15 +139,24 @@ export class SiteHeaderComponent {
     }
 
     this.divisionMenuOpen.set(true);
+    this.aboutMenuOpen.set(false);
     this.languageMenuOpen.set(false);
   }
 
+  openAboutMenu(): void {
+    this.aboutMenuOpen.set(true);
+    this.closeDivisionMenu();
+    this.languageMenuOpen.set(false);
+  }
+
+  closeAboutMenu(event?: FocusEvent): void {
+    if (!this.focusRemainsWithin(event)) {
+      this.aboutMenuOpen.set(false);
+    }
+  }
+
   closeDivisionMenu(event?: FocusEvent): void {
-    if (
-      event?.currentTarget instanceof HTMLElement &&
-      event.relatedTarget instanceof Node &&
-      event.currentTarget.contains(event.relatedTarget)
-    ) {
+    if (this.focusRemainsWithin(event)) {
       return;
     }
 
@@ -154,11 +169,7 @@ export class SiteHeaderComponent {
   }
 
   closeSeasonDivisions(seasonNumber: number, event?: FocusEvent): void {
-    if (
-      event?.currentTarget instanceof HTMLElement &&
-      event.relatedTarget instanceof Node &&
-      event.currentTarget.contains(event.relatedTarget)
-    ) {
+    if (this.focusRemainsWithin(event)) {
       return;
     }
 
@@ -170,6 +181,7 @@ export class SiteHeaderComponent {
   closeMenus(): void {
     this.mobileMenuOpen.set(false);
     this.divisionMenuOpen.set(false);
+    this.aboutMenuOpen.set(false);
     this.expandedSeasonNumber.set(null);
     this.languageMenuOpen.set(false);
   }
@@ -190,5 +202,13 @@ export class SiteHeaderComponent {
     if (!url) {
       event.preventDefault();
     }
+  }
+
+  private focusRemainsWithin(event?: FocusEvent): boolean {
+    return (
+      event?.currentTarget instanceof HTMLElement &&
+      event.relatedTarget instanceof Node &&
+      event.currentTarget.contains(event.relatedTarget)
+    );
   }
 }

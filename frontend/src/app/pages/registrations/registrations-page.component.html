@@ -1,0 +1,68 @@
+@let text = copy();
+
+<main class="info-page registrations">
+  <section class="info-page__panel info-page__panel--hero registrations__hero" aria-labelledby="registrations-title">
+    <div class="registrations__content">
+      <h1 id="registrations-title">{{ text.title }}</h1>
+      <p class="registrations__intro">{{ text.introduction }}</p>
+
+      <div class="registrations__rules">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M12 22s7-3 7-9V5l-7-3-7 3v8c0 6 7 9 7 9Z M9 12l2 2 4-4" />
+        </svg>
+        <p>{{ text.requirements }}</p>
+      </div>
+
+      @if (formUrl; as url) {
+        <a class="registrations__action" [href]="url">{{ text.form }} <span aria-hidden="true"></span></a>
+      } @else {
+        <button
+          class="registrations__action"
+          type="button"
+          disabled
+          aria-describedby="registrations-form-unavailable"
+        >
+          {{ text.form }} <span aria-hidden="true"></span>
+        </button>
+        <p id="registrations-form-unavailable" class="registrations__note">
+          {{ text.formUnavailable }}
+        </p>
+      }
+    </div>
+
+    <div class="registrations__art" aria-hidden="true">
+      <svg viewBox="0 0 96 96">
+        <path class="registrations__art-sheet" d="M32 23H24a5 5 0 0 0-5 5v52a5 5 0 0 0 5 5h48a5 5 0 0 0 5-5V28a5 5 0 0 0-5-5h-8" />
+        <rect class="registrations__art-clip" x="32" y="16" width="32" height="14" rx="5" />
+        <path d="m32 45 4 4 7-7m-11 17 4 4 7-7m-11 17 4 4 7-7M51 47h14M51 61h14M51 75h14" />
+      </svg>
+    </div>
+  </section>
+
+  <section class="info-page__panel registrations__panel--help" aria-labelledby="registrations-help">
+    <div class="registrations__help-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.7-4.1A8.5 8.5 0 1 1 21 11.5Z M9 11.5h.01m3.5 0h.01m3.5 0h.01" />
+      </svg>
+    </div>
+    <div>
+      <h2 id="registrations-help">{{ text.helpTitle }}</h2>
+      <p>{{ text.help }}</p>
+      <p>{{ text.closing }}</p>
+      <div class="registrations__contacts">
+        <a class="registrations__contact" [href]="'mailto:' + contact.email" [attr.aria-label]="text.contactEmail">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3.75 5.5h16.5c.69 0 1.25.56 1.25 1.25v10.5c0 .69-.56 1.25-1.25 1.25H3.75c-.69 0-1.25-.56-1.25-1.25V6.75c0-.69.56-1.25 1.25-1.25Z" />
+            <path d="m3 7 9 6.5L21 7" />
+          </svg>
+        </a>
+        <a class="registrations__contact" [href]="contact.discord" aria-label="Discord" target="_blank" rel="noopener noreferrer">
+          <img src="images/social/discord.svg" width="24" height="24" alt="" />
+        </a>
+        <a class="registrations__contact" [href]="contact.x" aria-label="X (Twitter)" target="_blank" rel="noopener noreferrer">
+          <img src="images/social/x.svg" width="24" height="24" alt="" />
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
