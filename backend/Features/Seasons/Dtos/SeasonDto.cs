@@ -1,5 +1,3 @@
-using NewRevolutionLeague.Features.Divisions.Dtos;
-
 namespace NewRevolutionLeague.Features.Seasons.Dtos;
 
 public class SeasonDto

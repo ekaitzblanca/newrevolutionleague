@@ -17,7 +17,7 @@ export class DivisionTeamsService {
         const division = season?.divisions.find(({ number }) => String(number) === divisionNumber);
         if (!season || !division) return of(null);
 
-        const url = `${environment.apiDivisions}/${encodeURIComponent(season.id)}/${encodeURIComponent(division.id)}`;
+        const url = `${environment.apiDivisions}/${encodeURIComponent(season.id)}/${encodeURIComponent(division.id)}/teams`;
         return this.http.get<unknown>(url).pipe(map(parseTeams));
       }),
     );
@@ -25,10 +25,9 @@ export class DivisionTeamsService {
 }
 
 function parseTeams(payload: unknown): DivisionTeam[] {
-  const teams = record(payload)['division_teams'];
-  if (!Array.isArray(teams)) throw invalidResponse();
+  if (!Array.isArray(payload)) throw invalidResponse();
 
-  return teams.map((value: unknown) => {
+  return payload.map((value: unknown) => {
     const entry = record(value);
     const team = record(entry['team']);
     const roster = entry['division_team_roster'];

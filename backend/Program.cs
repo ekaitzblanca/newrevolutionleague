@@ -1,12 +1,16 @@
+using Mapster;
 using Microsoft.EntityFrameworkCore;
-using NewRevolutionLeague.Features.Divisions;
+using NewRevolutionLeague.Features.DivisionTeams;
 using NewRevolutionLeague.Features.Schedule;
 using NewRevolutionLeague.Features.Members;
 using NewRevolutionLeague.Features.Seasons;
-using NewRevolutionLeague.Features.Teams;
+using NewRevolutionLeague.Features.Standings;
+using NewRevolutionLeague.Infrastructure;
 using NewRevolutionLeague.Models;
 
 var builder = WebApplication.CreateBuilder(args);
+
+TypeAdapterConfig.GlobalSettings.Apply(new DivisionMappings());
 
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
@@ -24,10 +28,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         ));
 
 builder.Services.AddScoped<IMemberService, MemberService>();
-builder.Services.AddScoped<ITeamService, TeamService>();
 builder.Services.AddScoped<ISeasonService, SeasonService>();
-builder.Services.AddScoped<IDivisionService, DivisionService>();
+builder.Services.AddScoped<IDivisionTeamService, DivisionTeamService>();
 builder.Services.AddScoped<IScheduleService, ScheduleService>();
+builder.Services.AddScoped<IStandingsService, StandingsService>();
 
 var app = builder.Build();
 

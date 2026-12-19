@@ -68,8 +68,8 @@ describe('App', () => {
     await router.navigateByUrl('/1/2');
     fixture.detectChanges();
     TestBed.inject(HttpTestingController)
-      .expectOne(`${environment.apiDivisions}/season-1/division-2`)
-      .flush({ division_teams: [] });
+      .expectOne(`${environment.apiDivisions}/season-1/division-2/teams`)
+      .flush([]);
     expect(element.querySelector('app-home-page')).toBeNull();
     expect(element.querySelector('.page-background')).toBe(background);
   });
@@ -164,6 +164,53 @@ describe('App', () => {
       .toBe('/2/1/schedule');
   });
 
+  it('loads standings from the division endpoint and displays the returned positions and results', async () => {
+    const fixture = createAppFixture();
+    await TestBed.inject(Router).navigateByUrl('/1/1/standings');
+    fixture.detectChanges();
+    const standings = (fixture.nativeElement as HTMLElement).querySelector('app-division-standings');
+    expect(standings?.querySelector('[role="status"]')?.textContent).toContain('Cargando clasificación');
+
+    TestBed.inject(HttpTestingController)
+      .expectOne({ method: 'GET', url: `${environment.apiDivisions}/season-1/division-1/standings` })
+      .flush([
+        {
+          team: { id_team: 'team-1', name: 'Home Team' },
+          position: 1, series_won: 2, series_lost: 0, games_won: 4, games_lost: 1, game_difference: 3,
+        },
+        {
+          team: { id_team: 'team-2', name: 'Away Team' },
+          position: 2, series_won: 0, series_lost: 2, games_won: 1, games_lost: 4, game_difference: -3,
+        },
+      ]);
+    fixture.detectChanges();
+
+    const rows = Array.from(standings?.querySelectorAll('tbody tr') ?? [], row =>
+      Array.from(row.children, cell => cell.textContent?.trim()),
+    );
+    expect(rows).toEqual([
+      ['1', 'Home Team', '2', '0', '4', '1', '3'],
+      ['2', 'Away Team', '0', '2', '1', '4', '-3'],
+    ]);
+  });
+
+  it.each([
+    [[], 'Todavía no hay equipos'],
+    [{ standings: [] }, 'No se pudo cargar la clasificación'],
+  ] as const)('distinguishes an empty standings array from an invalid payload', async (body, message) => {
+    const fixture = createAppFixture();
+    await TestBed.inject(Router).navigateByUrl('/1/1/standings');
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${environment.apiDivisions}/season-1/division-1/standings`)
+      .flush(body);
+    fixture.detectChanges();
+
+    const standings = (fixture.nativeElement as HTMLElement).querySelector('app-division-standings');
+    expect(standings?.textContent).toContain(message);
+    expect(standings?.querySelector('table')).toBeNull();
+  });
+
   it('loads the real schedule contract and navigates between matchdays without inventing scores', async () => {
     const fixture = createAppFixture();
     await TestBed.inject(Router).navigateByUrl('/1/1/schedule');
@@ -217,9 +264,9 @@ describe('App', () => {
     expect(teams?.querySelector('[role="status"]')?.textContent).toContain('Cargando equipos');
 
     TestBed.inject(HttpTestingController)
-      .expectOne({ method: 'GET', url: `${environment.apiDivisions}/season-1/division-1` })
-      .flush({
-        division_teams: [{
+      .expectOne({ method: 'GET', url: `${environment.apiDivisions}/season-1/division-1/teams` })
+      .flush([
+        {
           team: { id_team: 'team-1', name: 'Test Team', tag: 'TT', logo: null },
           manager: { nickname: 'Manager', discord: 'not-for-display' },
           coach: null,
@@ -239,8 +286,8 @@ describe('App', () => {
             is_captain: true,
             is_substitute: true,
           }],
-        }],
-      });
+        },
+      ]);
     fixture.detectChanges();
 
     expect(teams?.closest('.division-panel')).toBeNull();
@@ -264,14 +311,14 @@ describe('App', () => {
   });
 
   it.each([
-    [{ division_teams: [] }, 'Todavía no hay equipos', '.teams-message'],
-    [{ division_teams: null }, 'No se pudieron cargar', '[role="alert"]'],
+    [[], 'Todavía no hay equipos', '.teams-message'],
+    [{ division_teams: [] }, 'No se pudieron cargar', '[role="alert"]'],
   ] as const)('handles an empty or invalid teams response', async (body, message, selector) => {
     const fixture = createAppFixture();
     await TestBed.inject(Router).navigateByUrl('/1/1/teams');
     fixture.detectChanges();
     TestBed.inject(HttpTestingController)
-      .expectOne(`${environment.apiDivisions}/season-1/division-1`)
+      .expectOne(`${environment.apiDivisions}/season-1/division-1/teams`)
       .flush(body);
     fixture.detectChanges();
 

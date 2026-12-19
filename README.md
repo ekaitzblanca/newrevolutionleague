@@ -23,7 +23,7 @@ The navigation loads seasons and divisions from the API. Local development uses 
 GitHub Actions deploys the frontend to [GitHub Pages](https://ekaitzblanca.github.io/newrevolutionleague/) on pushes to `main`.
 Division links use `/{seasonNumber}/{divisionNumber}` relative to the site base path, for example `/newrevolutionleague/2/1`. The Pages deployment copies the Angular entry point to `404.html` so the router can handle direct visits and reloads; GitHub Pages still serves that fallback with HTTP 404.
 
-The Teams section resolves the route numbers using `/Seasons` and loads each division's teams, staff, and rosters from `/Divisions/{id_season}/{id_division}`. Standings, Statistics, and Schedule are not connected to data yet.
+The Teams, Schedule, and Standings sections resolve the route numbers using `/Seasons` and load data from `/Divisions/{id_season}/{id_division}/teams`, `/matchdays`, and `/standings`, respectively, under the same division URL. Statistics is not connected to data yet.
 
 ## Backend
 
@@ -41,13 +41,15 @@ The members CRUD uses the existing `public.members` table and is available witho
 
 Member objects use the database column names: `id_member`, `nickname`, `discord`, `platform`, and `platform_id`. PostgreSQL generates `id_member` as a UUID. `POST` and `PUT` return the UUID as a JSON string; `DELETE` returns `true` if a member was deleted or `false` if none matched. `GET` by ID and `PUT` return `404` when the member does not exist.
 
-The teams CRUD uses the existing `public.teams` table and is available without authorization in all environments. `GET /Teams` returns all teams without pagination. `POST /Teams` requires `name` and `tag`, accepts an optional `logo`, and returns the PostgreSQL-generated `id_team` UUID. `GET /Teams/{id_team}` returns the team; `PUT /Teams/{id_team}` preserves omitted or `null` fields and returns the UUID. `DELETE /Teams/{id_team}` returns `true` on success. Requests with a valid UUID for a missing team return `404`.
+`GET /Seasons` returns all seasons in ascending order by `number`, without pagination. Each season includes a `divisions` array sorted by `number` in ascending order, with each division's `id_division` and `number`.
 
-The seasons CRUD uses the existing `public.seasons` table and is available without authorization in all environments. `GET /Seasons` returns all seasons in ascending order by `number`, without pagination, and `GET /Seasons/{id_season}` returns one season; both include a `divisions` array sorted by `number` in ascending order and containing each division's `id_division` and `number`. `POST /Seasons` requires the integer `number` and returns the PostgreSQL-generated `id_season` UUID. `PUT /Seasons/{id_season}` returns its UUID and preserves `number` when omitted or `null`. `DELETE /Seasons/{id_season}` returns `true` on success. Requests with a valid UUID for a missing season return `404`.
-
-The divisions CRUD uses the existing `public.divisions` table and is available without authorization in all environments. `GET /Divisions/{id_season}` lists only that season's divisions, without pagination, and returns `id_division` and `number`. `POST /Divisions/{id_season}` takes the existing season UUID from the path and an integer `number` in the body, and returns the generated `id_division` UUID. `GET /Divisions/{id_season}/{id_division}` returns one division with its `season` and `division_teams`. Each division team includes its `team`, `manager`, optional `coach`, and `division_team_roster` with the `member` for each active entry (`left_on` is `null`). `PUT /Divisions/{id_season}/{id_division}` updates only `number` when supplied and returns the UUID. `DELETE /Divisions/{id_season}/{id_division}` returns `true` on success. Requests for a division that does not belong to the specified season return `404`.
+`GET /Divisions/{id_season}/{id_division}/teams` returns an array. Each entry includes its `team`, `manager`, optional `coach`, and `division_team_roster` with the `member` for each active entry (`left_on` is `null`). An existing division without teams returns `[]`; an unknown division or one outside the specified season returns `404`.
 
 `GET /Divisions/{id_season}/{id_division}/matchdays` returns the division's calendar as a list of matchdays ordered by number, with matches ordered by scheduled date and then ID. An existing division with no matchdays returns `[]`; a division outside the specified season returns `404`. The calendar shows dates (no kickoff time is stored), match statuses and recorded forfeit winners. Numeric scores are not calculated yet.
+
+`GET /Divisions/{id_season}/{id_division}/standings` returns the division's registered teams with their position, series won and lost, games won and lost, and game difference. Teams are ranked by series won and then game difference, both descending. Teams tied on both share a position and are displayed by team ID. A played series counts when its recorded player goals determine every game's winner and the series winner. A `HOME` or `AWAY` forfeit counts towards series wins and losses only, without assigning a game score. Results that cannot be determined are logged and not counted. The endpoint returns `[]` for an existing division with no teams and `404` for a division outside the specified season.
+
+The calendar, division teams, and standings routes live in dedicated controllers under the division URL. Statistics has no public endpoint yet.
 
 ### Deploying the backend to Render
 
@@ -62,4 +64,4 @@ The backend Docker image is defined in [`backend/Dockerfile`](./backend/Dockerfi
 
 Set `ConnectionStrings__NewRevolutionLeagueDB` as a secret environment variable on the Render service. In GitHub, add the Render deploy hook URL as the repository Actions secret `RENDER_DEPLOY_HOOK_URL`. Never commit either value. The backend workflow builds the .NET project and Docker image on pull requests and pushes to `main`; after a successful push build, it triggers Render to deploy that exact commit. No backend test project exists yet, so the workflow currently validates by building.
 
-The current CRUD endpoints do not require authentication and Swagger is enabled in all environments. Deploying this API publicly therefore exposes its write and delete operations to anyone who can reach it. Add authorization before using it with production data. The API allows GET requests from the GitHub Pages origin and `http://localhost:4200` for frontend development.
+Members is the only resource with write endpoints. They do not require authentication, so deploying this API publicly exposes them to anyone who can reach it. Add authorization before using them with production data. The API allows GET requests from the GitHub Pages origin and `http://localhost:4200` for frontend development.

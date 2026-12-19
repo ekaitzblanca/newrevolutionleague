@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.standings-scroll {
+  overflow-x: auto;
+}
+
+.standings-scroll:focus-visible {
+  outline: 2px solid currentColor;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  padding-block-end: 0.75rem;
+  font-weight: 700;
+  text-align: start;
+}
+
+td,
+th {
+  padding: 0.55rem;
+  border-block-end: 1px solid rgb(255 255 255 / 16%);
+  text-align: start;
+}

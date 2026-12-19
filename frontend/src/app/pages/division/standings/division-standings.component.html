@@ -1,0 +1,45 @@
+@let result = state();
+@let text = copy();
+
+@switch (result.status) {
+  @case ('loading') {
+    <p role="status">{{ text.loading }}</p>
+  }
+  @case ('not-found') {
+    <p>{{ text.notFound }}</p>
+  }
+  @case ('error') {
+    <p role="alert">{{ text.error }}</p>
+  }
+  @case ('loaded') {
+    @if (result.rows.length === 0) {
+      <p>{{ text.empty }}</p>
+    } @else {
+      <div class="standings-scroll" tabindex="0" role="region" [attr.aria-label]="text.title">
+        <table>
+          <caption>{{ text.title }}</caption>
+          <thead>
+            <tr>
+              @for (column of text.columns; track column) {
+                <th scope="col">{{ column }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of result.rows; track row.teamId) {
+              <tr>
+                <td>{{ row.position }}</td>
+                <th scope="row">{{ row.teamName }}</th>
+                <td>{{ row.seriesWon }}</td>
+                <td>{{ row.seriesLost }}</td>
+                <td>{{ row.gamesWon }}</td>
+                <td>{{ row.gamesLost }}</td>
+                <td>{{ row.gameDifference }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+}

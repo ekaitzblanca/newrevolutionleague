@@ -1,6 +1,6 @@
 using NewRevolutionLeague.Features.Members.Dtos;
 
-namespace NewRevolutionLeague.Features.Divisions.Dtos;
+namespace NewRevolutionLeague.Features.DivisionTeams.Dtos;
 
 public class DivisionTeamRosterDto
 {
