@@ -1,0 +1,8 @@
+<p><a routerLink="/seasons">Volver a temporadas</a></p>
+@let current = state();
+@switch (current.status) {
+  @case ('loading') { <p role="status">Cargando temporada…</p> }
+  @case ('invalid') { <p role="alert">El identificador de la temporada no es válido.</p> }
+  @case ('error') { <p role="alert">No se pudo cargar la temporada.</p> }
+  @case ('loaded') { <app-admin-list [section]="current.section" /> }
+}

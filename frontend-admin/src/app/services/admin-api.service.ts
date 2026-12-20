@@ -47,17 +47,25 @@ function parseRow(section: AdminSection, value: unknown): AdminRow {
   const values: AdminValues = {};
   for (const field of section.fields) {
     const fieldValue = row[field.key];
-    if (typeof fieldValue !== 'string' && (field.required || fieldValue !== null)) throw invalidResponse();
-    values[field.key] = fieldValue;
+    if (fieldValue === null && !field.required) values[field.key] = null;
+    else if (field.kind === 'integer' && isAdminInteger(fieldValue)) values[field.key] = fieldValue;
+    else if (!field.kind && typeof fieldValue === 'string') values[field.key] = fieldValue;
+    else throw invalidResponse();
   }
   return { id: parseId(row[section.idKey]), values };
 }
 
 function parseId(value: unknown): string {
-  if (typeof value !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)) {
-    throw invalidResponse();
-  }
+  if (!isAdminId(value)) throw invalidResponse();
   return value;
+}
+
+export function isAdminId(value: unknown): value is string {
+  return typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
+}
+
+export function isAdminInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= -2147483648 && value <= 2147483647;
 }
 
 function invalidResponse(): Error {

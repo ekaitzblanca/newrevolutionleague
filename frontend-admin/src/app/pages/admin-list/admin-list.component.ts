@@ -2,13 +2,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { afterRenderEffect, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormRecord, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AdminRow, AdminSection, AdminValues } from '../../interfaces/admin-section.interface';
-import { AdminApiService } from '../../services/admin-api.service';
+import { AdminApiService, isAdminInteger } from '../../services/admin-api.service';
 
 @Component({
   selector: 'app-admin-list',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-list.component.html',
   styleUrl: './admin-list.component.css',
@@ -100,10 +101,11 @@ export class AdminListComponent implements OnInit {
     }
 
     const values: AdminValues = {};
-    for (const [key, value] of Object.entries(editor.form.getRawValue())) {
-      const text = value.trim();
-      if (editor.row && text === (editor.row.values[key] ?? '')) continue;
-      values[key] = editor.row === null && !text ? null : text;
+    for (const field of this.section().fields) {
+      const text = editor.form.controls[field.key].value.trim();
+      const value = field.kind === 'integer' ? Number(text) : text;
+      if (editor.row && value === (editor.row.values[field.key] ?? '')) continue;
+      values[field.key] = editor.row === null && !text ? null : value;
     }
     if (editor.row && Object.keys(values).length === 0) {
       this.editor.set(null);
@@ -150,9 +152,11 @@ export class AdminListComponent implements OnInit {
   private openEditor(row: AdminRow | null): void {
     const form = new FormRecord<FormControl<string>>({});
     for (const field of this.section().fields) {
-      form.addControl(field.key, new FormControl(row?.values[field.key] ?? '', {
+      form.addControl(field.key, new FormControl(String(row?.values[field.key] ?? ''), {
         nonNullable: true,
-        validators: field.required ? [Validators.required, Validators.pattern(/\S/)] : null,
+        validators: field.kind === 'integer'
+          ? control => /^-?\d+$/.test(control.value.trim()) && isAdminInteger(Number(control.value)) ? null : { integer: true }
+          : field.required ? [Validators.required, Validators.pattern(/\S/)] : null,
       }));
     }
     this.editor.set({ row, form });

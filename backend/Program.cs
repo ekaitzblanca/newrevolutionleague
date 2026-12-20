@@ -50,8 +50,7 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseWhen(
-    context => context.Request.Headers.Origin == adminOrigin
-        && (context.Request.Path.StartsWithSegments("/Member") || context.Request.Path.StartsWithSegments("/Team")),
+    context => context.Request.Headers.Origin == adminOrigin,
     branch => branch.UseCors("LocalAdmin"));
 app.UseCors("Frontend");
 app.UseOpenApi();

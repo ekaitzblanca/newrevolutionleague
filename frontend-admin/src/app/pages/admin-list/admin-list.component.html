@@ -26,11 +26,12 @@
               <span class="required-marker" aria-hidden="true">*</span>
             }
           </label>
-          <input [id]="field.key" [formControlName]="field.key" [attr.aria-required]="field.required || null"
+          <input [id]="field.key" [formControlName]="field.key" [attr.inputmode]="field.kind === 'integer' ? 'numeric' : null"
+            [attr.aria-required]="field.required || null"
             [attr.aria-invalid]="control.touched && control.invalid ? 'true' : null"
             [attr.aria-describedby]="control.touched && control.invalid ? field.key + '-error' : null" />
           @if (control.touched && control.invalid) {
-            <span class="error" [id]="field.key + '-error'">Introduce un valor.</span>
+            <span class="error" [id]="field.key + '-error'">{{ field.kind === 'integer' ? 'Introduce un número entero válido.' : 'Introduce un valor.' }}</span>
           }
         }
         <div class="actions">
@@ -46,6 +47,7 @@
   <section class="panel" aria-labelledby="delete-heading">
     <h2 id="delete-heading">Confirmar eliminación</h2>
     <p>Se eliminará <strong>{{ row.values[section().fields[0].key] }}</strong> de la base de datos.</p>
+    @if (section().deleteWarning; as warning) { <p>{{ warning }}</p> }
     <div class="actions">
       <button type="button" class="danger" [disabled]="busy()" (click)="delete()">Confirmar eliminación</button>
       <button type="button" [disabled]="busy()" (click)="pendingDelete.set(null)">Cancelar</button>
@@ -68,9 +70,14 @@
         <tbody>
           @for (row of list; track row.id) {
             <tr>
-              @for (field of section().fields; track field.key) { <td>{{ row.values[field.key] || '—' }}</td> }
+              @for (field of section().fields; track field.key) {
+                <td>{{ row.values[field.key] === '' ? '—' : (row.values[field.key] ?? '—') }}</td>
+              }
               <td>
                 <div class="actions">
+                  @if (section().idKey === 'id_season') {
+                    <a [routerLink]="['/seasons', row.id]" [attr.aria-label]="'Ver divisiones de la temporada ' + row.values['number']">Ver divisiones</a>
+                  }
                   <button #editButton type="button" [disabled]="loading() || busy() || !!editor() || !!pendingDelete()"
                     (click)="edit(row, editButton)">Editar</button>
                   <button type="button" [disabled]="loading() || busy() || !!editor() || !!pendingDelete()"

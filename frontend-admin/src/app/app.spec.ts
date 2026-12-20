@@ -94,6 +94,53 @@ describe('Admin sections', () => {
     expect(page.textContent).toContain('Registro eliminado');
   });
 
+  it('opens a season and creates a division there with an integer payload', async () => {
+    const seasonUrl = `${environment.apiUrl}/Season`;
+    const divisionUrl = `${environment.apiUrl}/Division/${id}`;
+    const season = { id_season: id, number: 6, divisions: [] };
+    const harness = await RouterTestingHarness.create('/seasons');
+    http.expectOne(seasonUrl).flush([season]);
+    harness.detectChanges();
+    const link = harness.routeNativeElement!.querySelector<HTMLAnchorElement>('a')!;
+    expect(link.getAttribute('href')).toBe(`/seasons/${id}`);
+
+    await harness.navigateByUrl(link.getAttribute('href')!);
+    harness.detectChanges();
+    http.expectOne(`${seasonUrl}/${id}`).flush(season);
+    harness.detectChanges();
+    http.expectOne({ url: divisionUrl, method: 'GET' }).flush([]);
+    harness.detectChanges();
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('h1')?.textContent).toContain('temporada 6');
+    mockDialog(page);
+    button(page, 'Nuevo registro').click();
+    harness.detectChanges();
+    const input = page.querySelector<HTMLInputElement>('#number')!;
+    input.value = '2.5';
+    input.dispatchEvent(new Event('input'));
+    button(page, 'Guardar').click();
+    http.expectNone(divisionUrl);
+    harness.detectChanges();
+    expect(page.textContent).toContain('Introduce un número entero válido');
+
+    input.value = '2';
+    input.dispatchEvent(new Event('input'));
+    button(page, 'Guardar').click();
+    const create = http.expectOne({ url: divisionUrl, method: 'POST' });
+    expect(create.request.body).toEqual({ number: 2 });
+    create.flush(id);
+    http.expectOne({ url: divisionUrl, method: 'GET' }).flush([{ id_division: id, number: 2 }]);
+    harness.detectChanges();
+    expect(page.querySelector('tbody td')?.textContent).toBe('2');
+  });
+
+  it('does not load divisions when the season ID is invalid', async () => {
+    const harness = await RouterTestingHarness.create('/seasons/not-a-uuid');
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.querySelector('[role="alert"]')?.textContent).toContain('no es válido');
+    expect(harness.routeNativeElement?.querySelector('app-admin-list')).toBeNull();
+  });
+
   it('shows a clear error when Team is not on the deployed API', async () => {
     const harness = await RouterTestingHarness.create('/teams');
     http.expectOne(teamUrl).flush(null, { status: 404, statusText: 'Not Found' });
