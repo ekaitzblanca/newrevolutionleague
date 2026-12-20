@@ -1,9 +1,20 @@
 <header class="heading">
   <h1 #heading tabindex="-1">{{ section().title }}</h1>
-  <div class="actions">
-    <button type="button" [disabled]="loading() || busy() || !!editor() || !!pendingDelete()" (click)="load()">Recargar</button>
-    <button #createButton type="button" class="primary" [disabled]="loading() || busy() || rows() === null || !!editor() || !!pendingDelete()"
-      (click)="create(createButton)">Nuevo registro</button>
+  <div class="actions" role="group" aria-label="Acciones de la tabla">
+    <button type="button" [disabled]="actionsLocked()" (click)="load()">Recargar</button>
+    <button #createButton type="button" class="icon-button add-button" aria-label="Nuevo registro" title="Nuevo registro"
+      [disabled]="actionsLocked() || rows() === null" (click)="create(createButton)">
+      <span aria-hidden="true">+</span>
+    </button>
+    @let selected = selectedRow();
+    <button #editButton type="button" class="icon-button edit-button" aria-label="Editar" title="Editar"
+      [disabled]="actionsLocked() || !selected" (click)="selected && edit(selected, editButton)">
+      <span aria-hidden="true">&#9998;</span>
+    </button>
+    <button type="button" class="danger icon-button" aria-label="Eliminar" title="Eliminar"
+      [disabled]="actionsLocked() || !selected" (click)="selected && requestDelete(selected)">
+      <span aria-hidden="true">&minus;</span>
+    </button>
   </div>
 </header>
 
@@ -64,26 +75,28 @@
         <thead>
           <tr>
             @for (field of section().fields; track field.key) { <th scope="col">{{ field.label }}</th> }
-            <th scope="col">Acciones</th>
+            @if (section().idKey === 'id_season') { <th scope="col">Divisiones</th> }
           </tr>
         </thead>
         <tbody>
           @for (row of list; track row.id) {
-            <tr>
-              @for (field of section().fields; track field.key) {
-                <td>{{ row.values[field.key] === '' ? '—' : (row.values[field.key] ?? '—') }}</td>
-              }
-              <td>
-                <div class="actions">
-                  @if (section().idKey === 'id_season') {
-                    <a [routerLink]="['/seasons', row.id]" [attr.aria-label]="'Ver divisiones de la temporada ' + row.values['number']">Ver divisiones</a>
+            <tr [class.selected]="selectedId() === row.id" (click)="select(row)">
+              @for (field of section().fields; track field.key; let first = $first) {
+                <td>
+                  @if (first) {
+                    <input class="row-selector" type="radio" name="selected-record"
+                      [checked]="selectedId() === row.id" [disabled]="actionsLocked()"
+                      [attr.aria-label]="'Seleccionar ' + row.values[field.key]" (change)="select(row)" />
                   }
-                  <button #editButton type="button" [disabled]="loading() || busy() || !!editor() || !!pendingDelete()"
-                    (click)="edit(row, editButton)">Editar</button>
-                  <button type="button" [disabled]="loading() || busy() || !!editor() || !!pendingDelete()"
-                    (click)="requestDelete(row)">Eliminar</button>
-                </div>
-              </td>
+                  {{ row.values[field.key] === '' ? '—' : (row.values[field.key] ?? '—') }}
+                </td>
+              }
+              @if (section().idKey === 'id_season') {
+                <td>
+                  <a [routerLink]="['/seasons', row.id]" (click)="$event.stopPropagation()"
+                    [attr.aria-label]="'Ver divisiones de la temporada ' + row.values['number']">Ver divisiones</a>
+                </td>
+              }
             </tr>
           }
         </tbody>

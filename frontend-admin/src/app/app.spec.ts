@@ -28,6 +28,12 @@ describe('Admin sections', () => {
     harness.detectChanges();
     const page = harness.routeNativeElement!;
     const dialog = mockDialog(page);
+    expect(button(page, 'Editar').disabled).toBe(true);
+    expect(button(page, 'Eliminar').disabled).toBe(true);
+    page.querySelector<HTMLTableRowElement>('tbody tr')!.click();
+    harness.detectChanges();
+    expect(page.querySelector<HTMLInputElement>('tbody input[type="radio"]')?.checked).toBe(true);
+    expect(button(page, 'Eliminar').disabled).toBe(false);
     button(page, 'Editar').click();
     http.expectOne({ url: `${memberUrl}/${id}`, method: 'GET' }).flush(member);
     harness.detectChanges();
@@ -45,6 +51,7 @@ describe('Admin sections', () => {
     http.expectOne(memberUrl).flush([{ ...member, nickname: 'Updated player' }]);
     harness.detectChanges();
     expect(dialog.open).toBe(false);
+    expect(button(page, 'Editar').disabled).toBe(false);
     expect(page.textContent).toContain('Updated player');
   });
 
@@ -84,6 +91,9 @@ describe('Admin sections', () => {
     http.expectOne(teamUrl).flush([{ id_team: id, name: 'Local team', tag: 'LCL', logo: null }]);
     harness.detectChanges();
 
+    expect(button(page, 'Eliminar').disabled).toBe(true);
+    page.querySelector<HTMLInputElement>('tbody input[type="radio"]')!.click();
+    harness.detectChanges();
     button(page, 'Eliminar').click();
     http.expectNone({ url: `${teamUrl}/${id}`, method: 'DELETE' });
     harness.detectChanges();
@@ -92,6 +102,7 @@ describe('Admin sections', () => {
     http.expectOne(teamUrl).flush([]);
     harness.detectChanges();
     expect(page.textContent).toContain('Registro eliminado');
+    expect(button(page, 'Eliminar').disabled).toBe(true);
   });
 
   it('opens a season and creates a division there with an integer payload', async () => {
@@ -131,7 +142,7 @@ describe('Admin sections', () => {
     create.flush(id);
     http.expectOne({ url: divisionUrl, method: 'GET' }).flush([{ id_division: id, number: 2 }]);
     harness.detectChanges();
-    expect(page.querySelector('tbody td')?.textContent).toBe('2');
+    expect(page.querySelector('tbody td')?.textContent.trim()).toBe('2');
   });
 
   it('does not load divisions when the season ID is invalid', async () => {
@@ -152,7 +163,8 @@ describe('Admin sections', () => {
 });
 
 function button(page: HTMLElement, text: string): HTMLButtonElement {
-  const match = Array.from(page.querySelectorAll('button')).find(element => element.textContent.trim() === text);
+  const match = Array.from(page.querySelectorAll('button'))
+    .find(element => (element.getAttribute('aria-label') ?? element.textContent.trim()) === text);
   if (!match) throw new Error(`Missing button: ${text}`);
   return match;
 }

@@ -2,6 +2,7 @@
 
 Local Angular workspace for managing members, teams, seasons, and each season's divisions. No deployment pipeline is configured.
 Create and edit forms open in a modal dialog.
+Select a row to enable the table-level edit and delete buttons.
 
 ```powershell
 cd frontend-admin

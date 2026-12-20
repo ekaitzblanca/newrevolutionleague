@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { afterRenderEffect, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, OnInit, signal, viewChild } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormRecord, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -29,6 +29,11 @@ export class AdminListComponent implements OnInit {
   protected readonly notice = signal('');
   protected readonly editor = signal<{ row: AdminRow | null; form: FormRecord<FormControl<string>> } | null>(null);
   protected readonly pendingDelete = signal<AdminRow | null>(null);
+  protected readonly selectedId = signal<string | null>(null);
+  protected readonly selectedRow = computed(() => this.rows()?.find(row => row.id === this.selectedId()));
+  protected readonly actionsLocked = computed(() =>
+    this.loading() || this.busy() || !!this.editor() || !!this.pendingDelete(),
+  );
 
   constructor() {
     afterRenderEffect({
@@ -58,9 +63,16 @@ export class AdminListComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.loading.set(false)),
     ).subscribe({
-      next: rows => this.rows.set(rows),
+      next: rows => {
+        this.rows.set(rows);
+        if (!this.selectedRow()) this.selectedId.set(null);
+      },
       error: error => this.report(error, 'No se pudo cargar el listado'),
     });
+  }
+
+  protected select(row: AdminRow): void {
+    if (!this.actionsLocked()) this.selectedId.set(row.id);
   }
 
   protected create(trigger: HTMLButtonElement): void {
@@ -142,6 +154,7 @@ export class AdminListComponent implements OnInit {
     ).subscribe({
       next: () => {
         this.pendingDelete.set(null);
+        this.selectedId.set(null);
         this.notice.set('Registro eliminado.');
         this.load();
       },

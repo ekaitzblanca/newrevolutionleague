@@ -11,6 +11,9 @@ input, button { padding: 0.5rem 0.7rem; border: 1px solid #7d8da7; border-radius
 fieldset .actions { margin-top: 0.5rem; }
 button:not(:disabled) { cursor: pointer; }
 button:disabled { opacity: 0.55; }
+.icon-button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; font-size: 1.35rem; line-height: 1; }
+.add-button { background: #237642; color: white; }
+.edit-button { background: #f5a235; color: #2d210e; }
 .primary { background: #234c91; color: white; }
 .danger { background: #982e35; color: white; }
 .error, .required-marker { color: #96242d; }
@@ -18,3 +21,15 @@ button:disabled { opacity: 0.55; }
 table { width: 100%; border-collapse: collapse; text-align: left; background: white; }
 th, td { padding: 0.75rem; border-bottom: 1px solid #d5dfed; overflow-wrap: anywhere; }
 th { background: #e8effa; }
+.row-selector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  clip-path: inset(50%);
+}
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: #f3f6fb; }
+tbody tr.selected { background: #e2eeff; box-shadow: inset 3px 0 #234c91; }
+tbody tr:has(.row-selector:focus-visible) { outline: 2px solid #234c91; outline-offset: -2px; }
