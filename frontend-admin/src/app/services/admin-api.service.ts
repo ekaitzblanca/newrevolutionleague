@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map } from 'rxjs';
+import { environment } from '../environments/environment';
 import { AdminRow, AdminSection, AdminValues } from '../interfaces/admin-section.interface';
 
 @Injectable({ providedIn: 'root' })
@@ -8,7 +9,7 @@ export class AdminApiService {
   private readonly http = inject(HttpClient);
 
   list(section: AdminSection) {
-    return this.http.get<unknown>(section.endpoint).pipe(map(value => {
+    return this.http.get<unknown>(endpointUrl(section)).pipe(map(value => {
       if (!Array.isArray(value)) throw invalidResponse();
       return value.map(row => parseRow(section, row));
     }));
@@ -20,7 +21,7 @@ export class AdminApiService {
 
   save(section: AdminSection, id: string | null, values: AdminValues) {
     const response = id === null
-      ? this.http.post<unknown>(section.endpoint, values)
+      ? this.http.post<unknown>(endpointUrl(section), values)
       : this.http.put<unknown>(resourceUrl(section, id), values);
     return response.pipe(map(parseId));
   }
@@ -33,7 +34,11 @@ export class AdminApiService {
 }
 
 function resourceUrl(section: AdminSection, id: string): string {
-  return `${section.endpoint}/${parseId(id)}`;
+  return `${endpointUrl(section)}/${parseId(id)}`;
+}
+
+function endpointUrl(section: AdminSection): string {
+  return `${environment.apiUrl}${section.endpoint}`;
 }
 
 function parseRow(section: AdminSection, value: unknown): AdminRow {

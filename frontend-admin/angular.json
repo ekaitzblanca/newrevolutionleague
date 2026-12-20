@@ -56,8 +56,7 @@
           "builder": "@angular/build:dev-server",
           "options": {
             "host": "localhost",
-            "port": 4201,
-            "proxyConfig": "proxy.conf.json"
+            "port": 4201
           },
           "configurations": {
             "production": {

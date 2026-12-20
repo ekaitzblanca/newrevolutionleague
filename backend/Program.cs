@@ -16,12 +16,21 @@ TypeAdapterConfig.GlobalSettings.Apply(new DivisionMappings());
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApiDocument(options => options.Title = "New Revolution League API");
+const string adminOrigin = "http://localhost:4201";
 builder.Services.AddCors(options =>
+{
     options.AddPolicy(
         "Frontend",
         policy => policy
             .WithOrigins("https://ekaitzblanca.github.io", "http://localhost:4200")
-            .WithMethods("GET")));
+            .WithMethods("GET"));
+    options.AddPolicy(
+        "LocalAdmin",
+        policy => policy
+            .WithOrigins(adminOrigin)
+            .WithMethods("GET", "POST", "PUT", "DELETE")
+            .WithHeaders("Content-Type"));
+});
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(
@@ -39,6 +48,10 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
+app.UseWhen(
+    context => context.Request.Headers.Origin == adminOrigin
+        && (context.Request.Path.StartsWithSegments("/Member") || context.Request.Path.StartsWithSegments("/Team")),
+    branch => branch.UseCors("LocalAdmin"));
 app.UseCors("Frontend");
 app.UseOpenApi();
 app.UseSwaggerUi();

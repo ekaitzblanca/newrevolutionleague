@@ -7,7 +7,7 @@ export interface AdminField {
 export interface AdminSection {
   path: string;
   title: string;
-  endpoint: '/api/Member' | '/api/Team';
+  endpoint: '/Member' | '/Team';
   idKey: 'id_member' | 'id_team';
   fields: readonly AdminField[];
 }
@@ -23,7 +23,7 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
   {
     path: 'members',
     title: 'Miembros',
-    endpoint: '/api/Member',
+    endpoint: '/Member',
     idKey: 'id_member',
     fields: [
       { key: 'nickname', label: 'Apodo', required: true },
@@ -35,7 +35,7 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
   {
     path: 'teams',
     title: 'Equipos',
-    endpoint: '/api/Team',
+    endpoint: '/Team',
     idKey: 'id_team',
     fields: [
       { key: 'name', label: 'Nombre', required: true },
