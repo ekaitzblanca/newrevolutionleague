@@ -25,7 +25,7 @@ public class Match
   public MatchStatus status { get; set; }
 
   [Column("forfeit_winner")]
-  public string? forfeit_winner { get; set; }
+  public GameSide? forfeit_winner { get; set; }
 
   public Matchday? matchday { get; set; }
 

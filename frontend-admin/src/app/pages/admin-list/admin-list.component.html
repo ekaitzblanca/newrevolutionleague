@@ -1,0 +1,77 @@
+<header class="heading">
+  <h1>{{ section().title }}</h1>
+  <div class="actions">
+    <button type="button" [disabled]="loading() || busy() || !!editor() || !!pendingDelete()" (click)="load()">Recargar</button>
+    <button type="button" class="primary" [disabled]="loading() || busy() || rows() === null || !!editor() || !!pendingDelete()"
+      (click)="create()">Nuevo registro</button>
+  </div>
+</header>
+
+@if (loading() || busy()) { <p role="status">{{ loading() ? 'Cargando registros…' : 'Procesando…' }}</p> }
+@if (notice(); as message) { <p role="status">{{ message }}</p> }
+@if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
+
+@if (editor(); as current) {
+  <form class="panel" [formGroup]="current.form" (ngSubmit)="save()">
+    <h2>{{ current.row ? 'Editar registro' : 'Nuevo registro' }}</h2>
+    <fieldset [disabled]="busy()">
+      @for (field of section().fields; track field.key) {
+        @let control = current.form.controls[field.key];
+        <label [for]="field.key">{{ field.label }}{{ field.required ? ' (obligatorio)' : '' }}</label>
+        <input [id]="field.key" [formControlName]="field.key" [attr.aria-required]="field.required || null"
+          [attr.aria-invalid]="control.touched && control.invalid ? 'true' : null"
+          [attr.aria-describedby]="control.touched && control.invalid ? field.key + '-error' : null" />
+        @if (control.touched && control.invalid) {
+          <span class="error" [id]="field.key + '-error'">Introduce un valor.</span>
+        }
+      }
+      <div class="actions">
+        <button type="submit" class="primary">Guardar</button>
+        <button type="button" (click)="editor.set(null)">Cancelar</button>
+      </div>
+    </fieldset>
+  </form>
+}
+
+@if (pendingDelete(); as row) {
+  <section class="panel" aria-labelledby="delete-heading">
+    <h2 id="delete-heading">Confirmar eliminación</h2>
+    <p>Se eliminará <strong>{{ row.values[section().fields[0].key] }}</strong> de la base de datos.</p>
+    <div class="actions">
+      <button type="button" class="danger" [disabled]="busy()" (click)="delete()">Confirmar eliminación</button>
+      <button type="button" [disabled]="busy()" (click)="pendingDelete.set(null)">Cancelar</button>
+    </div>
+  </section>
+}
+
+@if (rows(); as list) {
+  @if (list.length === 0) {
+    <p>No hay registros.</p>
+  } @else {
+    <div class="table-scroll">
+      <table [attr.aria-label]="section().title">
+        <thead>
+          <tr>
+            @for (field of section().fields; track field.key) { <th scope="col">{{ field.label }}</th> }
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of list; track row.id) {
+            <tr>
+              @for (field of section().fields; track field.key) { <td>{{ row.values[field.key] || '—' }}</td> }
+              <td>
+                <div class="actions">
+                  <button type="button" [disabled]="loading() || busy() || !!editor() || !!pendingDelete()"
+                    (click)="edit(row)">Editar</button>
+                  <button type="button" [disabled]="loading() || busy() || !!editor() || !!pendingDelete()"
+                    (click)="requestDelete(row)">Eliminar</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}

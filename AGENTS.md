@@ -93,4 +93,4 @@ Aplica Clean Architecture de forma pragmática y por funcionalidades, dentro de 
 | Validación, errores y logging | [backend-validation](.agents/skills/backend-validation/SKILL.md) |
 | Permisos, secretos y configuración | [backend-security](.agents/skills/backend-security/SKILL.md) |
 
-Para un CRUD nuevo, toma [MembersController](backend/Controllers/MembersController.cs) y [MemberService](backend/Features/Members/MemberService.cs) como referencia de estructura y firmas. Las skills indican qué comportamiento no se debe trasladar automáticamente.
+Para un CRUD nuevo, toma [MemberController](backend/Controllers/MemberController.cs) y [MemberService](backend/Features/Members/MemberService.cs) como referencia de estructura y firmas. Usa nombres de controladores en singular y `[Route("[controller]")]` para el prefijo HTTP. Las skills indican qué comportamiento no se debe trasladar automáticamente.

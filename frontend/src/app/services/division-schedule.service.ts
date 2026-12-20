@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable, of, switchMap } from 'rxjs';
 import { environment } from '../environments/environment';
-import { MatchStatus, ScheduleMatch, ScheduleMatchday, ScheduleTeam } from '../interfaces/division-schedule.interface';
+import { GameSide, MatchStatus, ScheduleMatch, ScheduleMatchday, ScheduleTeam } from '../interfaces/division-schedule.interface';
 import { NavigationConfigService } from './navigation-config.service';
 
 @Injectable({ providedIn: 'root' })
@@ -15,9 +15,9 @@ export class DivisionScheduleService {
       switchMap(({ seasons }) => {
         const season = seasons.find(({ number }) => String(number) === seasonNumber);
         const division = season?.divisions.find(({ number }) => String(number) === divisionNumber);
-        if (!season || !division) return of(null);
+        if (!division) return of(null);
 
-        const url = `${environment.apiDivisions}/${encodeURIComponent(season.id)}/${encodeURIComponent(division.id)}/matchdays`;
+        const url = `${environment.apiSchedule}/${encodeURIComponent(division.id)}`;
         return this.http.get<unknown>(url).pipe(map(payload => list(payload).map(parseMatchday)));
       }),
     );
@@ -29,24 +29,42 @@ function parseMatchday(value: unknown): ScheduleMatchday {
   const number = entry['number'];
   if (typeof number !== 'number' || !Number.isInteger(number)) throw invalidResponse();
 
-  return { id: text(entry['id_matchday']), number, matches: list(entry['matches']).map(parseMatch) };
+  const startDate = parseDate(entry['start_date']);
+  const finishDate = parseDate(entry['finish_date']);
+  if (finishDate < startDate) throw invalidResponse();
+
+  return { id: text(entry['id_matchday']), number, startDate, finishDate, matches: list(entry['matches']).map(parseMatch) };
 }
 
 function parseMatch(value: unknown): ScheduleMatch {
   const entry = record(value);
   const home = parseTeam(entry['team_home']);
   const away = parseTeam(entry['team_away']);
-  const winner = nullableText(entry['forfeit_winner'])?.trim();
+  const status = parseStatus(entry['status']);
 
   return {
     id: text(entry['id_match']),
-    scheduledAt: parseDate(entry['scheduled_at']),
-    status: parseStatus(entry['status']),
+    scheduledAt: entry['scheduled_at'] === null ? null : parseDate(entry['scheduled_at']),
+    status,
     home,
     away,
-    forfeitWinner: winner?.toUpperCase() === 'HOME' ? home.name
-      : winner?.toUpperCase() === 'AWAY' ? away.name : winner || null,
+    score: status === 'PLAYED' ? parseScore(entry['home_game_wins'], entry['away_game_wins']) : null,
+    forfeitWinner: status === 'FORFEIT' ? parseForfeitWinner(entry['forfeit_winner']) : null,
   };
+}
+
+function parseForfeitWinner(value: unknown): GameSide | null {
+  if (value === null || value === 'HOME' || value === 'AWAY') return value;
+  throw invalidResponse();
+}
+
+function parseScore(homeWins: unknown, awayWins: unknown): ScheduleMatch['score'] {
+  if (homeWins === null && awayWins === null) return null;
+  if (typeof homeWins !== 'number' || !Number.isInteger(homeWins) || homeWins < 0
+    || typeof awayWins !== 'number' || !Number.isInteger(awayWins) || awayWins < 0) {
+    throw invalidResponse();
+  }
+  return { homeWins, awayWins };
 }
 
 function parseTeam(value: unknown): ScheduleTeam {
@@ -54,8 +72,7 @@ function parseTeam(value: unknown): ScheduleTeam {
   return { name: text(team['name']), tag: text(team['tag']), logo: nullableText(team['logo']) };
 }
 
-function parseDate(value: unknown): Date | null {
-  if (value === null) return null;
+function parseDate(value: unknown): Date {
   const date = text(value);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw invalidResponse();
   const parsed = new Date(`${date}T00:00:00Z`);

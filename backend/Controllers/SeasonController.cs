@@ -6,11 +6,11 @@ namespace NewRevolutionLeague.Controllers;
 
 [Route("[controller]")]
 [ApiController]
-public class SeasonsController : ControllerBase
+public class SeasonController : ControllerBase
 {
   private readonly ISeasonService _seasonService;
 
-  public SeasonsController(ISeasonService seasonService)
+  public SeasonController(ISeasonService seasonService)
   {
     _seasonService = seasonService;
   }

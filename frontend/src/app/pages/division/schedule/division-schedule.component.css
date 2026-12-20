@@ -45,6 +45,17 @@
   content: '';
 }
 
+.matchday-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.matchday-dates {
+  color: var(--division-muted);
+}
+
 .matchday-controls {
   display: flex;
   gap: 0.5rem;

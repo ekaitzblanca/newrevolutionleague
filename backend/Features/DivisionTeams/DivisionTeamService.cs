@@ -8,7 +8,7 @@ namespace NewRevolutionLeague.Features.DivisionTeams;
 
 public interface IDivisionTeamService
 {
-  Task<List<DivisionTeamDto>?> Get(Guid id_season, Guid id_division);
+  Task<List<DivisionTeamDto>> Get(Guid id_division);
 }
 
 public class DivisionTeamService : IDivisionTeamService
@@ -20,7 +20,7 @@ public class DivisionTeamService : IDivisionTeamService
     _appDbContext = appDbContext;
   }
 
-  public async Task<List<DivisionTeamDto>?> Get(Guid id_season, Guid id_division)
+  public async Task<List<DivisionTeamDto>> Get(Guid id_division)
   {
     Division? division = await _appDbContext.divisions.AsNoTracking()
       .Include(division => division.division_teams)
@@ -33,10 +33,12 @@ public class DivisionTeamService : IDivisionTeamService
         .ThenInclude(divisionTeam => divisionTeam.division_team_roster!
           .Where(rosterEntry => rosterEntry.left_on == null))
           .ThenInclude(rosterEntry => rosterEntry.member)
-      .FirstOrDefaultAsync(division => division.id_season == id_season && division.id_division == id_division);
+      .FirstOrDefaultAsync(division => division.id_division == id_division);
 
-    if (division is null) return null;
+    if (division is null) throw new KeyNotFoundException($"Entity with ID {id_division} not found.");
 
-    return (division.division_teams ?? []).Adapt<List<DivisionTeamDto>>();
+    List<DivisionTeamDto> divisionTeamDtos = division.division_teams.Adapt<List<DivisionTeamDto>>();
+
+    return divisionTeamDtos;
   }
 }

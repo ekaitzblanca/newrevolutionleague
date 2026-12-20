@@ -15,9 +15,9 @@ export class DivisionTeamsService {
       switchMap(({ seasons }) => {
         const season = seasons.find(({ number }) => String(number) === seasonNumber);
         const division = season?.divisions.find(({ number }) => String(number) === divisionNumber);
-        if (!season || !division) return of(null);
+        if (!division) return of(null);
 
-        const url = `${environment.apiDivisions}/${encodeURIComponent(season.id)}/${encodeURIComponent(division.id)}/teams`;
+        const url = `${environment.apiDivisionTeams}/${encodeURIComponent(division.id)}`;
         return this.http.get<unknown>(url).pipe(map(parseTeams));
       }),
     );

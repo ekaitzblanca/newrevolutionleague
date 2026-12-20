@@ -23,7 +23,7 @@ The navigation loads seasons and divisions from the API. Local development uses 
 GitHub Actions deploys the frontend to [GitHub Pages](https://ekaitzblanca.github.io/newrevolutionleague/) on pushes to `main`.
 Division links use `/{seasonNumber}/{divisionNumber}` relative to the site base path, for example `/newrevolutionleague/2/1`. The Pages deployment copies the Angular entry point to `404.html` so the router can handle direct visits and reloads; GitHub Pages still serves that fallback with HTTP 404.
 
-The Teams, Schedule, and Standings sections resolve the route numbers using `/Seasons` and load data from `/Divisions/{id_season}/{id_division}/teams`, `/matchdays`, and `/standings`, respectively, under the same division URL. Statistics is not connected to data yet.
+The Teams, Schedule, and Standings sections resolve the route numbers using `/Season`. Teams uses `/DivisionTeam/{id_division}`, Schedule uses `/Schedule/{id_division}`, and Standings uses `/Standing/{id_season}/{id_division}`. Statistics is not connected to data yet.
 
 ## Backend
 
@@ -37,19 +37,23 @@ dotnet run --project .\backend\NewRevolutionLeague.csproj --launch-profile http
 
 The backend references Newtonsoft.Json for MVC, Mapster, and EF Core with the Npgsql provider. The MVC serializer has not been changed. The application does not create or migrate the database schema.
 
-The members CRUD uses the existing `public.members` table and is available without authorization in all environments. It supports `GET` and `POST` on `/Members` and `GET`, `PUT`, and `DELETE` on `/Members/{id_member}`. `GET /Members` returns all members ordered by `id_member`, without pagination. Use Swagger UI with a development database when trying write requests.
+The members CRUD uses the existing `public.members` table and is available without authorization in all environments. It supports `GET` and `POST` on `/Member` and `GET`, `PUT`, and `DELETE` on `/Member/{id_member}`. `GET /Member` returns all members ordered by `id_member`, without pagination. Use Swagger UI with a development database when trying write requests.
 
 Member objects use the database column names: `id_member`, `nickname`, `discord`, `platform`, and `platform_id`. PostgreSQL generates `id_member` as a UUID. `POST` and `PUT` return the UUID as a JSON string; `DELETE` returns `true` if a member was deleted or `false` if none matched. `GET` by ID and `PUT` return `404` when the member does not exist.
 
-`GET /Seasons` returns all seasons in ascending order by `number`, without pagination. Each season includes a `divisions` array sorted by `number` in ascending order, with each division's `id_division` and `number`.
+`GET /Team` lists all teams, and `GET /Team/{id_team}` returns one team. `POST /Team` requires nonblank `name` and `tag` and accepts an optional `logo`. `PUT /Team/{id_team}` preserves omitted or `null` fields. Both writes return the team UUID. `DELETE /Team/{id_team}` returns `true` on success. Requests for a missing team return `404`.
 
-`GET /Divisions/{id_season}/{id_division}/teams` returns an array. Each entry includes its `team`, `manager`, optional `coach`, and `division_team_roster` with the `member` for each active entry (`left_on` is `null`). An existing division without teams returns `[]`; an unknown division or one outside the specified season returns `404`.
+`GET /Season` returns all seasons in ascending order by `number`, without pagination. Each season includes a `divisions` array sorted by `number` in ascending order, with each division's `id_division` and `number`.
 
-`GET /Divisions/{id_season}/{id_division}/matchdays` returns the division's calendar as a list of matchdays ordered by number, with matches ordered by scheduled date and then ID. An existing division with no matchdays returns `[]`; a division outside the specified season returns `404`. The calendar shows dates (no kickoff time is stored), match statuses and recorded forfeit winners. Numeric scores are not calculated yet.
+`GET /DivisionTeam/{id_division}` returns an array. Each entry includes its `team`, `manager`, optional `coach`, and `division_team_roster` with the `member` for each active entry (`left_on` is `null`). An existing division without teams returns `[]`; an unknown division returns `404`.
 
-`GET /Divisions/{id_season}/{id_division}/standings` returns the division's registered teams with their position, series won and lost, games won and lost, and game difference. Teams are ranked by series won and then game difference, both descending. Teams tied on both share a position and are displayed by team ID. A played series counts when its recorded player goals determine every game's winner and the series winner. A `HOME` or `AWAY` forfeit counts towards series wins and losses only, without assigning a game score. Results that cannot be determined are logged and not counted. The endpoint returns `[]` for an existing division with no teams and `404` for a division outside the specified season.
+`GET /Schedule/{id_division}` returns the division's calendar as a list of matchdays ordered by number. Each matchday includes `start_date` and `finish_date` as `YYYY-MM-DD` dates, with matches ordered by scheduled date and then ID. An existing division with no matchdays returns `[]`; an unknown division returns `404`. For `PLAYED` matches, `home_game_wins` and `away_game_wins` count the games won by each side after summing its players' goals per game. Both fields are `null` when there is no complete result or the match is not `PLAYED`. The calendar shows the teams and status for pending and scheduled matches, the score when available for played matches, and the recorded winner for forfeits. `forfeit_winner` is `HOME`, `AWAY`, or `null` when no valid winner is available.
 
-The calendar, division teams, and standings routes live in dedicated controllers under the division URL. Statistics has no public endpoint yet.
+The calendar displays the selected matchday's start and finish dates next to the navigation arrows.
+
+`GET /Standing/{id_season}/{id_division}` returns the division's registered teams with their position, series won and lost, games won and lost, and game difference. Teams are ranked by series won and then game difference, both descending. Teams tied on both share a position and are displayed by team ID. A played series counts when its recorded player goals determine every game's winner and the series winner. A `HOME` or `AWAY` forfeit counts towards series wins and losses only, without assigning a game score. Results that cannot be determined are logged and not counted. The endpoint returns `[]` for an existing division with no teams and `404` for a division outside the specified season.
+
+The calendar, division teams, and standings routes have dedicated controller prefixes. Statistics has no public endpoint yet.
 
 ### Deploying the backend to Render
 
@@ -64,4 +68,4 @@ The backend Docker image is defined in [`backend/Dockerfile`](./backend/Dockerfi
 
 Set `ConnectionStrings__NewRevolutionLeagueDB` as a secret environment variable on the Render service. In GitHub, add the Render deploy hook URL as the repository Actions secret `RENDER_DEPLOY_HOOK_URL`. Never commit either value. The backend workflow builds the .NET project and Docker image on pull requests and pushes to `main`; after a successful push build, it triggers Render to deploy that exact commit. No backend test project exists yet, so the workflow currently validates by building.
 
-Members is the only resource with write endpoints. They do not require authentication, so deploying this API publicly exposes them to anyone who can reach it. Add authorization before using them with production data. The API allows GET requests from the GitHub Pages origin and `http://localhost:4200` for frontend development.
+Members and Teams have write endpoints. They do not require authentication, so deploying this API publicly exposes them to anyone who can reach it. Add authorization before using them with production data. The API allows GET requests from the GitHub Pages origin and `http://localhost:4200` for frontend development.

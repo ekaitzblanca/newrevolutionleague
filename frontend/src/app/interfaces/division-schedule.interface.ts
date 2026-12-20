@@ -1,4 +1,5 @@
 export type MatchStatus = 'PENDING' | 'SCHEDULED' | 'PLAYED' | 'FORFEIT';
+export type GameSide = 'HOME' | 'AWAY';
 
 export interface ScheduleTeam {
   name: string;
@@ -12,11 +13,14 @@ export interface ScheduleMatch {
   status: MatchStatus;
   home: ScheduleTeam;
   away: ScheduleTeam;
-  forfeitWinner: string | null;
+  score: { homeWins: number; awayWins: number } | null;
+  forfeitWinner: GameSide | null;
 }
 
 export interface ScheduleMatchday {
   id: string;
   number: number;
+  startDate: Date;
+  finishDate: Date;
   matches: ScheduleMatch[];
 }

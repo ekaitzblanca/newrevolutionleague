@@ -14,6 +14,12 @@ public class Matchday
   [Column("number")]
   public int number { get; set; }
 
+  [Column("start_date")]
+  public DateOnly start_date { get; set; }
+
+  [Column("finish_date")]
+  public DateOnly finish_date { get; set; }
+
   public Division? division { get; set; }
 
   public List<Match>? matches { get; set; }

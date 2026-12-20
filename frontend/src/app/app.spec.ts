@@ -11,7 +11,7 @@ function createAppFixture() {
   const fixture = TestBed.createComponent(App);
   fixture.detectChanges();
   TestBed.inject(HttpTestingController)
-    .expectOne(environment.apiSeasons)
+    .expectOne(`${environment.apiUrl}/Season`)
     .flush([
       {
         id_season: 'season-1',
@@ -68,7 +68,7 @@ describe('App', () => {
     await router.navigateByUrl('/1/2');
     fixture.detectChanges();
     TestBed.inject(HttpTestingController)
-      .expectOne(`${environment.apiDivisions}/season-1/division-2/teams`)
+      .expectOne(`${environment.apiUrl}/DivisionTeam/division-2`)
       .flush([]);
     expect(element.querySelector('app-home-page')).toBeNull();
     expect(element.querySelector('.page-background')).toBe(background);
@@ -172,7 +172,7 @@ describe('App', () => {
     expect(standings?.querySelector('[role="status"]')?.textContent).toContain('Cargando clasificación');
 
     TestBed.inject(HttpTestingController)
-      .expectOne({ method: 'GET', url: `${environment.apiDivisions}/season-1/division-1/standings` })
+      .expectOne({ method: 'GET', url: `${environment.apiUrl}/Standing/season-1/division-1` })
       .flush([
         {
           team: { id_team: 'team-1', name: 'Home Team' },
@@ -202,7 +202,7 @@ describe('App', () => {
     await TestBed.inject(Router).navigateByUrl('/1/1/standings');
     fixture.detectChanges();
     TestBed.inject(HttpTestingController)
-      .expectOne(`${environment.apiDivisions}/season-1/division-1/standings`)
+      .expectOne(`${environment.apiUrl}/Standing/season-1/division-1`)
       .flush(body);
     fixture.detectChanges();
 
@@ -218,30 +218,63 @@ describe('App', () => {
     const schedule = (fixture.nativeElement as HTMLElement).querySelector('app-division-schedule')!;
     expect(schedule.querySelector('[role="status"]')?.textContent).toContain('Cargando');
 
+    const teams = {
+      team_home: { name: 'Local', tag: 'L', logo: null },
+      team_away: { name: 'Visitante', tag: 'V', logo: null },
+    };
     TestBed.inject(HttpTestingController)
-      .expectOne(`${environment.apiDivisions}/season-1/division-1/matchdays`)
+      .expectOne(`${environment.apiUrl}/Schedule/division-1`)
       .flush([
-        { id_matchday: 'day-1', number: 1, matches: [{
+        { id_matchday: 'day-1', number: 1, start_date: '2026-12-18', finish_date: '2026-12-20', matches: [{
           id_match: 'match-1',
           status: 'FORFEIT',
           scheduled_at: '2026-12-19',
-          team_home: { name: 'Local', tag: 'L', logo: null },
-          team_away: { name: 'Visitante', tag: 'V', logo: null },
+          ...teams,
           forfeit_winner: 'AWAY',
           home_game_wins: null,
           away_game_wins: null,
-        }] },
-        { id_matchday: 'day-2', number: 2, matches: [] },
+        }, {
+          id_match: 'match-2', status: 'PLAYED', scheduled_at: null, ...teams,
+          home_game_wins: 3, away_game_wins: 0, forfeit_winner: null,
+        }, {
+          id_match: 'match-3', status: 'PLAYED', scheduled_at: null, ...teams,
+          home_game_wins: null, away_game_wins: null, forfeit_winner: null,
+        }, ...(['PENDING', 'SCHEDULED'] as const).map(status => ({
+          id_match: status, status, scheduled_at: '2026-12-20', ...teams,
+          home_game_wins: 0, away_game_wins: 3, forfeit_winner: 'AWAY',
+        }))] },
+        { id_matchday: 'day-2', number: 2, start_date: '2026-12-28', finish_date: '2027-01-03', matches: [] },
       ]);
     fixture.detectChanges();
 
     expect(schedule.querySelector('h2')?.textContent).toBe('Jornada 1');
+    expect(schedule.querySelector('.matchday-dates')?.textContent).toMatch(/18.*20.*dic/);
     expect(schedule.querySelector('.match-info')?.textContent).toMatch(/Incomparecencia.*19 dic.*Ganador: Visitante/s);
+    expect(Array.from(schedule.querySelectorAll('.match-info'), info => info.textContent?.trim()).slice(1))
+      .toEqual([expect.stringMatching(/Finalizado.*3 - 0/s), 'Finalizado', 'Pendiente', 'Programado']);
     expect(schedule.textContent).not.toContain('0 - 0');
     schedule.querySelector<HTMLButtonElement>('[aria-label="Jornada siguiente"]')?.click();
     fixture.detectChanges();
     expect(schedule.querySelector('h2')?.textContent).toBe('Jornada 2');
+    expect(schedule.querySelector('.matchday-dates')?.textContent).toMatch(/28.*dic.*3.*ene/);
     expect(schedule.textContent).toContain('no hay partidos');
+  });
+
+  it('rejects a forfeit winner that is not a team side', async () => {
+    const fixture = createAppFixture();
+    await TestBed.inject(Router).navigateByUrl('/1/1/schedule');
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${environment.apiUrl}/Schedule/division-1`)
+      .flush([{ id_matchday: 'day-1', number: 1, start_date: '2026-12-18', finish_date: '2026-12-20', matches: [{
+        id_match: 'match-1', status: 'FORFEIT', scheduled_at: null,
+        team_home: { name: 'Local', tag: 'L', logo: null },
+        team_away: { name: 'Visitante', tag: 'V', logo: null },
+        forfeit_winner: 'Visitante',
+      }] }]);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-division-schedule [role="alert"]')
+      ?.textContent).toContain('No se pudo cargar el calendario');
   });
 
   it('shows a schedule error instead of showing an empty calendar on API failure', async () => {
@@ -249,7 +282,7 @@ describe('App', () => {
     await TestBed.inject(Router).navigateByUrl('/1/1/schedule');
     fixture.detectChanges();
     TestBed.inject(HttpTestingController)
-      .expectOne(`${environment.apiDivisions}/season-1/division-1/matchdays`)
+      .expectOne(`${environment.apiUrl}/Schedule/division-1`)
       .flush(null, { status: 500, statusText: 'Server Error' });
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('app-division-schedule [role="alert"]')
@@ -264,7 +297,7 @@ describe('App', () => {
     expect(teams?.querySelector('[role="status"]')?.textContent).toContain('Cargando equipos');
 
     TestBed.inject(HttpTestingController)
-      .expectOne({ method: 'GET', url: `${environment.apiDivisions}/season-1/division-1/teams` })
+      .expectOne({ method: 'GET', url: `${environment.apiUrl}/DivisionTeam/division-1` })
       .flush([
         {
           team: { id_team: 'team-1', name: 'Test Team', tag: 'TT', logo: null },
@@ -318,7 +351,7 @@ describe('App', () => {
     await TestBed.inject(Router).navigateByUrl('/1/1/teams');
     fixture.detectChanges();
     TestBed.inject(HttpTestingController)
-      .expectOne(`${environment.apiDivisions}/season-1/division-1/teams`)
+      .expectOne(`${environment.apiUrl}/DivisionTeam/division-1`)
       .flush(body);
     fixture.detectChanges();
 

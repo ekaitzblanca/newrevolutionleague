@@ -105,6 +105,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity.HasKey(e => e.id_match);
             entity.Property(e => e.id_match).HasDefaultValueSql("gen_random_uuid()");
             entity.Property(e => e.status).HasConversion<string>();
+            entity.Property(e => e.forfeit_winner).HasConversion<string>();
 
             entity.HasOne(e => e.matchday)
                 .WithMany(e => e.matches)

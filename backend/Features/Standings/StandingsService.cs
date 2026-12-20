@@ -1,5 +1,6 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
+using NewRevolutionLeague.Common;
 using NewRevolutionLeague.Features.Standings.Dtos;
 using NewRevolutionLeague.Features.Teams.Dtos;
 using NewRevolutionLeague.Models;
@@ -65,13 +66,13 @@ public class StandingsService : IStandingsService
 
       if (match.status == MatchStatus.FORFEIT)
       {
-        switch (match.forfeit_winner?.Trim().ToUpperInvariant())
+        switch (match.forfeit_winner)
         {
-          case nameof(GameSide.HOME):
+          case GameSide.HOME:
             home.series_won++;
             away.series_lost++;
             break;
-          case nameof(GameSide.AWAY):
+          case GameSide.AWAY:
             away.series_won++;
             home.series_lost++;
             break;
@@ -83,29 +84,14 @@ public class StandingsService : IStandingsService
         continue;
       }
 
-      int homeWins = 0;
-      int awayWins = 0;
-      foreach (var game in match.Games)
-      {
-        var homeGoals = game.Where(player => player.side == GameSide.HOME).Select(player => player.goals).ToList();
-        var awayGoals = game.Where(player => player.side == GameSide.AWAY).Select(player => player.goals).ToList();
-        if (homeGoals.Count == 0 || awayGoals.Count == 0
-          || homeGoals.Any(goals => goals is null) || awayGoals.Any(goals => goals is null))
-          break;
-
-        int? homeTotal = homeGoals.Sum();
-        int? awayTotal = awayGoals.Sum();
-        if (homeTotal > awayTotal) homeWins++;
-        else if (awayTotal > homeTotal) awayWins++;
-        else break;
-      }
-
-      if (homeWins + awayWins != match.Games.Count || homeWins == awayWins)
+      if (SeriesScore.Calculate(match.Games.Select(game => game.Select(player => (player.side, player.goals))))
+        is not { } score)
       {
         _logger.LogWarning("Played match {MatchId} has no complete series result.", match.id_match);
         continue;
       }
 
+      var (homeWins, awayWins) = score;
       home.games_won += homeWins;
       home.games_lost += awayWins;
       away.games_won += awayWins;

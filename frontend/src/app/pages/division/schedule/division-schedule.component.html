@@ -13,14 +13,17 @@
       <section class="schedule-card" aria-labelledby="schedule-matchday">
         <header class="matchday-heading">
           <h2 id="schedule-matchday" aria-live="polite">{{ copy().matchday }} {{ day.number }}</h2>
-          @if (matchdays().length > 1) {
-            <div class="matchday-controls">
-              <button type="button" [attr.aria-label]="copy().previous"
-                [disabled]="selectedIndex() === 0" (click)="changeMatchday(-1)">‹</button>
-              <button type="button" [attr.aria-label]="copy().next"
-                [disabled]="selectedIndex() === matchdays().length - 1" (click)="changeMatchday(1)">›</button>
-            </div>
-          }
+          <div class="matchday-navigation">
+            <span class="matchday-dates" aria-live="polite">{{ dateFormat().formatRange(day.startDate, day.finishDate) }}</span>
+            @if (matchdays().length > 1) {
+              <div class="matchday-controls">
+                <button type="button" [attr.aria-label]="copy().previous"
+                  [disabled]="selectedIndex() === 0" (click)="changeMatchday(-1)">‹</button>
+                <button type="button" [attr.aria-label]="copy().next"
+                  [disabled]="selectedIndex() === matchdays().length - 1" (click)="changeMatchday(1)">›</button>
+              </div>
+            }
+          </div>
         </header>
         @if (day.matches.length) {
           <ul class="match-list">
@@ -38,11 +41,16 @@
                 </div>
                 <div class="match-info">
                   <span class="match-status" [attr.data-status]="match.status">{{ copy().status[match.status] }}</span>
-                  @if (match.scheduledAt; as date) {
-                    <span>{{ dateFormat().format(date) }}</span>
+                  @if (match.status === 'PLAYED' || match.status === 'FORFEIT') {
+                    @if (match.scheduledAt; as date) {
+                      <span>{{ dateFormat().format(date) }}</span>
+                    }
+                  }
+                  @if (match.score; as score) {
+                    <span class="match-score">{{ score.homeWins }} - {{ score.awayWins }}</span>
                   }
                   @if (match.status === 'FORFEIT' && match.forfeitWinner) {
-                    <span>{{ copy().winner }}: {{ match.forfeitWinner }}</span>
+                    <span>{{ copy().winner }}: {{ match.forfeitWinner === 'HOME' ? match.home.name : match.away.name }}</span>
                   }
                 </div>
                 <div class="match-team match-away">

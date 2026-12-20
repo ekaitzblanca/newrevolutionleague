@@ -10,11 +10,11 @@ namespace NewRevolutionLeague.Controllers;
 
 [Route("[controller]")]
 [ApiController]
-public class MembersController : ControllerBase
+public class MemberController : ControllerBase
 {
   private readonly IMemberService _memberService;
 
-  public MembersController(IMemberService memberService)
+  public MemberController(IMemberService memberService)
   {
     _memberService = memberService;
   }

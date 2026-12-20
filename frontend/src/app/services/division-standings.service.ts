@@ -17,7 +17,7 @@ export class DivisionStandingsService {
         const division = season?.divisions.find(({ number }) => String(number) === divisionNumber);
         if (!season || !division) return of(null);
 
-        const url = `${environment.apiDivisions}/${encodeURIComponent(season.id)}/${encodeURIComponent(division.id)}/standings`;
+        const url = `${environment.apiStandings}/${encodeURIComponent(season.id)}/${encodeURIComponent(division.id)}`;
         return this.http.get<unknown>(url).pipe(map(parseStandings));
       }),
     );

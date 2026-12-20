@@ -5,7 +5,7 @@ using NewRevolutionLeague.Features.Schedule.Dtos;
 namespace NewRevolutionLeague.Controllers;
 
 [ApiController]
-[Route("Divisions/{id_season}/{id_division}/matchdays")]
+[Route("[controller]")]
 public class ScheduleController : ControllerBase
 {
   private readonly IScheduleService _scheduleService;
@@ -15,10 +15,10 @@ public class ScheduleController : ControllerBase
     _scheduleService = scheduleService;
   }
 
-  [HttpGet]
-  public async Task<ActionResult<List<MatchdayDto>>> GetMatchdays(Guid id_season, Guid id_division)
+  [HttpGet("{id_division}")]
+  public async Task<ActionResult<List<MatchdayDto>>> GetMatchdays(Guid id_division)
   {
-    List<MatchdayDto>? matchdays = await _scheduleService.Get(id_season, id_division);
+    List<MatchdayDto>? matchdays = await _scheduleService.Get(id_division);
     if (matchdays is null) return NotFound();
 
     return matchdays;

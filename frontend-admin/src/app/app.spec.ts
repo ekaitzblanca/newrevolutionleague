@@ -1,0 +1,92 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from './app.routes';
+
+describe('Admin sections', () => {
+  const id = '01d4bce8-d571-4ecc-b4cb-3a392a5b6363';
+  const member = { id_member: id, nickname: 'Local player', discord: 'local', platform: null, platform_id: null };
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes, withComponentInputBinding()), provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('updates a member using its detail and sends only changed fields', async () => {
+    const harness = await RouterTestingHarness.create('/members');
+    http.expectOne({ url: '/api/Member', method: 'GET' }).flush([member]);
+    harness.detectChanges();
+    const page = harness.routeNativeElement!;
+    button(page, 'Editar').click();
+    http.expectOne({ url: `/api/Member/${id}`, method: 'GET' }).flush(member);
+    harness.detectChanges();
+
+    const nickname = page.querySelector<HTMLInputElement>('#nickname')!;
+    expect(nickname.value).toBe(member.nickname);
+    nickname.value = 'Updated player';
+    nickname.dispatchEvent(new Event('input'));
+    button(page, 'Guardar').click();
+    const update = http.expectOne({ url: `/api/Member/${id}`, method: 'PUT' });
+    expect(update.request.body).toEqual({ nickname: 'Updated player' });
+    update.flush(id);
+    http.expectOne('/api/Member').flush([{ ...member, nickname: 'Updated player' }]);
+    harness.detectChanges();
+    expect(page.textContent).toContain('Updated player');
+  });
+
+  it('requires team fields before creation and explicit confirmation before deletion', async () => {
+    const harness = await RouterTestingHarness.create('/teams');
+    http.expectOne({ url: '/api/Team', method: 'GET' }).flush([]);
+    harness.detectChanges();
+    const page = harness.routeNativeElement!;
+    button(page, 'Nuevo registro').click();
+    harness.detectChanges();
+    button(page, 'Guardar').click();
+    http.expectNone('/api/Team');
+    harness.detectChanges();
+    expect(page.textContent).toContain('Introduce un valor');
+
+    for (const [key, value] of [['name', 'Local team'], ['tag', 'LCL']]) {
+      const input = page.querySelector<HTMLInputElement>(`#${key}`)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    }
+    button(page, 'Guardar').click();
+    const create = http.expectOne({ url: '/api/Team', method: 'POST' });
+    expect(create.request.body).toEqual({ name: 'Local team', tag: 'LCL', logo: null });
+    create.flush(id);
+    http.expectOne('/api/Team').flush([{ id_team: id, name: 'Local team', tag: 'LCL', logo: null }]);
+    harness.detectChanges();
+
+    button(page, 'Eliminar').click();
+    http.expectNone({ url: `/api/Team/${id}`, method: 'DELETE' });
+    harness.detectChanges();
+    button(page, 'Confirmar eliminación').click();
+    http.expectOne({ url: `/api/Team/${id}`, method: 'DELETE' }).flush(true);
+    http.expectOne('/api/Team').flush([]);
+    harness.detectChanges();
+    expect(page.textContent).toContain('Registro eliminado');
+  });
+
+  it('shows a clear error when Team is not on the deployed API', async () => {
+    const harness = await RouterTestingHarness.create('/teams');
+    http.expectOne('/api/Team').flush(null, { status: 404, statusText: 'Not Found' });
+    harness.detectChanges();
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('backend desplegado');
+    expect(button(page, 'Nuevo registro').disabled).toBe(true);
+  });
+});
+
+function button(page: HTMLElement, text: string): HTMLButtonElement {
+  const match = Array.from(page.querySelectorAll('button')).find(element => element.textContent.trim() === text);
+  if (!match) throw new Error(`Missing button: ${text}`);
+  return match;
+}
