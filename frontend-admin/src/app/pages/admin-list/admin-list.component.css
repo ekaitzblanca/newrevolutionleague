@@ -1,9 +1,11 @@
 .heading, .actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .heading { justify-content: space-between; margin-bottom: 1rem; }
 h1, h2 { margin: 0; }
-.panel, .table-scroll { background: #fff; border: 1px solid #d5dfed; border-radius: 0.6rem; }
+.panel, .table-scroll, dialog { background: #fff; border: 1px solid #d5dfed; border-radius: 0.6rem; }
 .panel { margin-bottom: 1rem; padding: 1rem; }
-.panel h2 { font-size: 1.2rem; }
+.panel h2, dialog h2 { font-size: 1.2rem; }
+dialog { width: min(34rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.25rem; color: inherit; }
+dialog::backdrop { background: #172238a6; }
 fieldset { display: grid; gap: 0.45rem; max-width: 32rem; padding: 0; border: 0; margin: 0.75rem 0 0; }
 input, button { padding: 0.5rem 0.7rem; border: 1px solid #7d8da7; border-radius: 0.35rem; background: white; color: inherit; }
 fieldset .actions { margin-top: 0.5rem; }
@@ -11,7 +13,7 @@ button:not(:disabled) { cursor: pointer; }
 button:disabled { opacity: 0.55; }
 .primary { background: #234c91; color: white; }
 .danger { background: #982e35; color: white; }
-.error { color: #96242d; }
+.error, .required-marker { color: #96242d; }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; background: white; }
 th, td { padding: 0.75rem; border-bottom: 1px solid #d5dfed; overflow-wrap: anywhere; }

@@ -1,6 +1,7 @@
 # NRL Admin
 
 Local Angular workspace for managing members and teams. No deployment pipeline is configured.
+Create and edit forms open in a modal dialog.
 
 ```powershell
 cd frontend-admin

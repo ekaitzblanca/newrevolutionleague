@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormRecord, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
@@ -17,6 +17,9 @@ export class AdminListComponent implements OnInit {
   readonly section = input.required<AdminSection>();
   private readonly api = inject(AdminApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly editorDialog = viewChild.required<ElementRef<HTMLDialogElement>>('editorDialog');
+  private readonly heading = viewChild.required<ElementRef<HTMLHeadingElement>>('heading');
+  private editorTrigger: HTMLButtonElement | undefined;
 
   protected readonly rows = signal<AdminRow[] | null>(null);
   protected readonly loading = signal(false);
@@ -25,6 +28,22 @@ export class AdminListComponent implements OnInit {
   protected readonly notice = signal('');
   protected readonly editor = signal<{ row: AdminRow | null; form: FormRecord<FormControl<string>> } | null>(null);
   protected readonly pendingDelete = signal<AdminRow | null>(null);
+
+  constructor() {
+    afterRenderEffect({
+      write: () => {
+        const dialog = this.editorDialog().nativeElement;
+        if (this.editor()) {
+          if (!dialog.open) dialog.showModal();
+        } else if (dialog.open) {
+          dialog.close();
+          const trigger = this.editorTrigger;
+          (trigger?.isConnected && !trigger.disabled ? trigger : this.heading().nativeElement).focus();
+          this.editorTrigger = undefined;
+        }
+      },
+    });
+  }
 
   ngOnInit(): void {
     this.load();
@@ -43,21 +62,33 @@ export class AdminListComponent implements OnInit {
     });
   }
 
-  protected create(): void {
+  protected create(trigger: HTMLButtonElement): void {
     this.resetMessages();
+    this.editorTrigger = trigger;
     this.openEditor(null);
   }
 
-  protected edit(row: AdminRow): void {
+  protected edit(row: AdminRow, trigger: HTMLButtonElement): void {
     this.resetMessages();
     this.busy.set(true);
     this.api.get(this.section(), row.id).pipe(
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.busy.set(false)),
     ).subscribe({
-      next: record => this.openEditor(record),
+      next: record => {
+        this.editorTrigger = trigger;
+        this.openEditor(record);
+      },
       error: error => this.report(error, 'No se pudo cargar el registro'),
     });
+  }
+
+  protected cancelEditor(event?: Event): void {
+    event?.preventDefault();
+    if (!this.busy()) {
+      this.resetMessages();
+      this.editor.set(null);
+    }
   }
 
   protected save(): void {

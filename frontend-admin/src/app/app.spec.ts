@@ -27,9 +27,12 @@ describe('Admin sections', () => {
     http.expectOne({ url: memberUrl, method: 'GET' }).flush([member]);
     harness.detectChanges();
     const page = harness.routeNativeElement!;
+    const dialog = mockDialog(page);
     button(page, 'Editar').click();
     http.expectOne({ url: `${memberUrl}/${id}`, method: 'GET' }).flush(member);
     harness.detectChanges();
+    expect(dialog.open).toBe(true);
+    expect(dialog.querySelector('h2')?.textContent).toBe('Editar registro');
 
     const nickname = page.querySelector<HTMLInputElement>('#nickname')!;
     expect(nickname.value).toBe(member.nickname);
@@ -41,6 +44,7 @@ describe('Admin sections', () => {
     update.flush(id);
     http.expectOne(memberUrl).flush([{ ...member, nickname: 'Updated player' }]);
     harness.detectChanges();
+    expect(dialog.open).toBe(false);
     expect(page.textContent).toContain('Updated player');
   });
 
@@ -49,6 +53,13 @@ describe('Admin sections', () => {
     http.expectOne({ url: teamUrl, method: 'GET' }).flush([]);
     harness.detectChanges();
     const page = harness.routeNativeElement!;
+    const dialog = mockDialog(page);
+    button(page, 'Nuevo registro').click();
+    harness.detectChanges();
+    expect(dialog.open).toBe(true);
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    harness.detectChanges();
+    expect(dialog.open).toBe(false);
     button(page, 'Nuevo registro').click();
     harness.detectChanges();
     button(page, 'Guardar').click();
@@ -64,7 +75,12 @@ describe('Admin sections', () => {
     button(page, 'Guardar').click();
     const create = http.expectOne({ url: teamUrl, method: 'POST' });
     expect(create.request.body).toEqual({ name: 'Local team', tag: 'LCL', logo: null });
-    create.flush(id);
+    create.flush(null, { status: 400, statusText: 'Bad Request' });
+    harness.detectChanges();
+    expect(dialog.open).toBe(true);
+    expect(dialog.querySelector('[role="alert"]')?.textContent).toContain('HTTP 400');
+    button(page, 'Guardar').click();
+    http.expectOne({ url: teamUrl, method: 'POST' }).flush(id);
     http.expectOne(teamUrl).flush([{ id_team: id, name: 'Local team', tag: 'LCL', logo: null }]);
     harness.detectChanges();
 
@@ -92,4 +108,12 @@ function button(page: HTMLElement, text: string): HTMLButtonElement {
   const match = Array.from(page.querySelectorAll('button')).find(element => element.textContent.trim() === text);
   if (!match) throw new Error(`Missing button: ${text}`);
   return match;
+}
+
+function mockDialog(page: HTMLElement): HTMLDialogElement {
+  const dialog = page.querySelector('dialog')!;
+  // JSDOM does not implement the native dialog methods.
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.close = () => { dialog.open = false; };
+  return dialog;
 }

@@ -1,37 +1,46 @@
 <header class="heading">
-  <h1>{{ section().title }}</h1>
+  <h1 #heading tabindex="-1">{{ section().title }}</h1>
   <div class="actions">
     <button type="button" [disabled]="loading() || busy() || !!editor() || !!pendingDelete()" (click)="load()">Recargar</button>
-    <button type="button" class="primary" [disabled]="loading() || busy() || rows() === null || !!editor() || !!pendingDelete()"
-      (click)="create()">Nuevo registro</button>
+    <button #createButton type="button" class="primary" [disabled]="loading() || busy() || rows() === null || !!editor() || !!pendingDelete()"
+      (click)="create(createButton)">Nuevo registro</button>
   </div>
 </header>
 
-@if (loading() || busy()) { <p role="status">{{ loading() ? 'Cargando registros…' : 'Procesando…' }}</p> }
+@if (loading() || (busy() && !editor())) { <p role="status">{{ loading() ? 'Cargando registros…' : 'Procesando…' }}</p> }
 @if (notice(); as message) { <p role="status">{{ message }}</p> }
-@if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
+@if (!editor() && error(); as message) { <p class="error" role="alert">{{ message }}</p> }
 
-@if (editor(); as current) {
-  <form class="panel" [formGroup]="current.form" (ngSubmit)="save()">
-    <h2>{{ current.row ? 'Editar registro' : 'Nuevo registro' }}</h2>
-    <fieldset [disabled]="busy()">
-      @for (field of section().fields; track field.key) {
-        @let control = current.form.controls[field.key];
-        <label [for]="field.key">{{ field.label }}{{ field.required ? ' (obligatorio)' : '' }}</label>
-        <input [id]="field.key" [formControlName]="field.key" [attr.aria-required]="field.required || null"
-          [attr.aria-invalid]="control.touched && control.invalid ? 'true' : null"
-          [attr.aria-describedby]="control.touched && control.invalid ? field.key + '-error' : null" />
-        @if (control.touched && control.invalid) {
-          <span class="error" [id]="field.key + '-error'">Introduce un valor.</span>
+<dialog #editorDialog aria-labelledby="editor-heading" (cancel)="cancelEditor($event)">
+  @if (editor(); as current) {
+    <form [formGroup]="current.form" (ngSubmit)="save()">
+      <h2 id="editor-heading">{{ current.row ? 'Editar registro' : 'Nuevo registro' }}</h2>
+      @if (busy()) { <p role="status">Guardando…</p> }
+      @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
+      <fieldset [disabled]="busy()">
+        @for (field of section().fields; track field.key) {
+          @let control = current.form.controls[field.key];
+          <label [for]="field.key">
+            {{ field.label }}
+            @if (field.required) {
+              <span class="required-marker" aria-hidden="true">*</span>
+            }
+          </label>
+          <input [id]="field.key" [formControlName]="field.key" [attr.aria-required]="field.required || null"
+            [attr.aria-invalid]="control.touched && control.invalid ? 'true' : null"
+            [attr.aria-describedby]="control.touched && control.invalid ? field.key + '-error' : null" />
+          @if (control.touched && control.invalid) {
+            <span class="error" [id]="field.key + '-error'">Introduce un valor.</span>
+          }
         }
-      }
-      <div class="actions">
-        <button type="submit" class="primary">Guardar</button>
-        <button type="button" (click)="editor.set(null)">Cancelar</button>
-      </div>
-    </fieldset>
-  </form>
-}
+        <div class="actions">
+          <button type="submit" class="primary">Guardar</button>
+          <button type="button" (click)="cancelEditor()">Cancelar</button>
+        </div>
+      </fieldset>
+    </form>
+  }
+</dialog>
 
 @if (pendingDelete(); as row) {
   <section class="panel" aria-labelledby="delete-heading">
@@ -62,8 +71,8 @@
               @for (field of section().fields; track field.key) { <td>{{ row.values[field.key] || '—' }}</td> }
               <td>
                 <div class="actions">
-                  <button type="button" [disabled]="loading() || busy() || !!editor() || !!pendingDelete()"
-                    (click)="edit(row)">Editar</button>
+                  <button #editButton type="button" [disabled]="loading() || busy() || !!editor() || !!pendingDelete()"
+                    (click)="edit(row, editButton)">Editar</button>
                   <button type="button" [disabled]="loading() || busy() || !!editor() || !!pendingDelete()"
                     (click)="requestDelete(row)">Eliminar</button>
                 </div>
