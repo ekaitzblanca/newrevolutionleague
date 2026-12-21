@@ -83,7 +83,7 @@
 @if (pendingDelete(); as row) {
   <section class="panel" aria-labelledby="delete-heading">
     <h2 id="delete-heading">Confirmar eliminación</h2>
-    @if (section().rosterSource) {
+    @if (section().kind === 'division-roster') {
       <p>Se quitará a <strong>{{ displayValue(row, section().fields[0]) }}</strong> de la plantilla.</p>
     } @else if (section().kind === 'division-team') {
       <p>Se quitará a <strong>{{ displayValue(row, section().fields[0]) }}</strong> de la división.</p>

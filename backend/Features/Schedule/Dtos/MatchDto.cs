@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using NewRevolutionLeague.Features.Teams.Dtos;
+using NewRevolutionLeague.Features.Admin.Teams.Dtos;
 using NewRevolutionLeague.Models.Enums;
 
 namespace NewRevolutionLeague.Features.Schedule.Dtos;

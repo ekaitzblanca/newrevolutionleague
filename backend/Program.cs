@@ -1,13 +1,17 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
-using NewRevolutionLeague.Features.DivisionTeams;
 using NewRevolutionLeague.Features.Schedule;
-using NewRevolutionLeague.Features.Members;
 using NewRevolutionLeague.Features.Seasons;
 using NewRevolutionLeague.Features.Standings;
-using NewRevolutionLeague.Features.Teams;
 using NewRevolutionLeague.Infrastructure;
 using NewRevolutionLeague.Models;
+using NewRevolutionLeague.Features.Admin.Teams;
+using NewRevolutionLeague.Features.Admin.Members;
+using NewRevolutionLeague.Features.Admin.Divisions;
+using NewRevolutionLeague.Features.Admin.DivisionTeamRosters;
+using NewRevolutionLeague.Features.Public.DivisionTeams;
+using AdminDivisionTeams = NewRevolutionLeague.Features.Admin.DivisionTeams;
+using AdminSeasons = NewRevolutionLeague.Features.Admin.Seasons;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,8 +44,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<IMemberService, MemberService>();
 builder.Services.AddScoped<ITeamService, TeamService>();
 builder.Services.AddScoped<ISeasonService, SeasonService>();
+builder.Services.AddScoped<AdminSeasons.ISeasonService, AdminSeasons.SeasonService>();
 builder.Services.AddScoped<IDivisionService, DivisionService>();
 builder.Services.AddScoped<IDivisionTeamService, DivisionTeamService>();
+builder.Services.AddScoped<AdminDivisionTeams.IDivisionTeamService, AdminDivisionTeams.DivisionTeamService>();
 builder.Services.AddScoped<IDivisionTeamRosterService, DivisionTeamRosterService>();
 builder.Services.AddScoped<IScheduleService, ScheduleService>();
 builder.Services.AddScoped<IMatchdayService, MatchdayService>();

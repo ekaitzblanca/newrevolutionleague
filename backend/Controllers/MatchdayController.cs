@@ -10,6 +10,7 @@ namespace NewRevolutionLeague.Controllers;
 
 [ApiController]
 [Route("[controller]")]
+[Route("AdminMatchday")]
 public class MatchdayController : ControllerBase
 {
   private readonly IMatchdayService _matchdayService;

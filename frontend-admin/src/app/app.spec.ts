@@ -7,8 +7,8 @@ import { routes } from './app.routes';
 import { environment } from './environments/environment';
 
 describe('Admin sections', () => {
-  const memberUrl = `${environment.apiUrl}/Member`;
-  const teamUrl = `${environment.apiUrl}/Team`;
+  const memberUrl = `${environment.apiUrl}/AdminMember`;
+  const teamUrl = `${environment.apiUrl}/AdminTeam`;
   const id = '01d4bce8-d571-4ecc-b4cb-3a392a5b6363';
   const member = { id_member: id, nickname: 'Local player', discord: 'local', platform: null, platform_id: null };
   let http: HttpTestingController;
@@ -134,8 +134,8 @@ describe('Admin sections', () => {
   });
 
   it('opens a season and creates a division there with an integer payload', async () => {
-    const seasonUrl = `${environment.apiUrl}/Season`;
-    const divisionUrl = `${environment.apiUrl}/Division/${id}`;
+    const seasonUrl = `${environment.apiUrl}/AdminSeason`;
+    const divisionUrl = `${environment.apiUrl}/AdminDivision/${id}`;
     const season = { id_season: id, number: 6, divisions: [] };
     const harness = await RouterTestingHarness.create('/seasons');
     http.expectOne(seasonUrl).flush([season]);
@@ -182,11 +182,11 @@ describe('Admin sections', () => {
     const divisionId = '11111111-1111-1111-1111-111111111111';
     const matchdayId = '22222222-2222-2222-2222-222222222222';
     const division = { id_division: divisionId, number: 2 };
-    const divisionsUrl = `${environment.apiUrl}/Division/${id}`;
-    const matchdaysUrl = `${environment.apiUrl}/Matchday/${divisionId}`;
+    const divisionsUrl = `${environment.apiUrl}/AdminDivision/${id}`;
+    const matchdaysUrl = `${environment.apiUrl}/AdminMatchday/${divisionId}`;
     const itemUrl = `${matchdaysUrl}/${matchdayId}`;
     const harness = await RouterTestingHarness.create(`/seasons/${id}`);
-    http.expectOne(`${environment.apiUrl}/Season/${id}`).flush({ id_season: id, number: 6 });
+    http.expectOne(`${environment.apiUrl}/AdminSeason/${id}`).flush({ id_season: id, number: 6 });
     harness.detectChanges();
     http.expectOne(divisionsUrl).flush([division]);
     harness.detectChanges();
@@ -268,11 +268,11 @@ describe('Admin sections', () => {
     const team = { id_team: teamId, name: 'Local team', tag: 'LCL', logo: null };
     const coach = { ...member, id_member: coachId, nickname: 'Local coach' };
     const assignment = { team, manager: member, coach: null };
-    const divisionsUrl = `${environment.apiUrl}/Division/${id}`;
-    const assignmentsUrl = `${environment.apiUrl}/DivisionTeam/${divisionId}`;
+    const divisionsUrl = `${environment.apiUrl}/AdminDivision/${id}`;
+    const assignmentsUrl = `${environment.apiUrl}/AdminDivisionTeam/${divisionId}`;
     const assignmentUrl = `${assignmentsUrl}/${teamId}`;
     const harness = await RouterTestingHarness.create(`/seasons/${id}`);
-    http.expectOne(`${environment.apiUrl}/Season/${id}`).flush({ id_season: id, number: 6 });
+    http.expectOne(`${environment.apiUrl}/AdminSeason/${id}`).flush({ id_season: id, number: 6 });
     harness.detectChanges();
     http.expectOne(divisionsUrl).flush([division]);
     harness.detectChanges();
@@ -348,15 +348,15 @@ describe('Admin sections', () => {
     const divisionId = '11111111-1111-1111-1111-111111111111';
     const teamId = '22222222-2222-2222-2222-222222222222';
     const team = { id_team: teamId, name: 'Local team', tag: 'LCL', logo: null };
-    const assignmentUrl = `${environment.apiUrl}/DivisionTeam/${divisionId}/${teamId}`;
-    const entryUrl = `${environment.apiUrl}/DivisionTeamRoster/${divisionId}/${teamId}/${id}`;
+    const rosterUrl = `${environment.apiUrl}/AdminDivisionTeamRoster/${divisionId}/${teamId}`;
+    const entryUrl = `${rosterUrl}/${id}`;
     const entry = { member, is_captain: true, is_substitute: false };
     const harness = await RouterTestingHarness.create(`/seasons/${id}/divisions/${divisionId}/teams/${teamId}/roster`);
-    http.expectOne(`${environment.apiUrl}/Division/${id}/${divisionId}`).flush({ id_division: divisionId, number: 2 });
+    http.expectOne(`${environment.apiUrl}/AdminDivision/${id}/${divisionId}`).flush({ id_division: divisionId, number: 2 });
     http.expectOne(`${teamUrl}/${teamId}`).flush(team);
     http.expectOne(memberUrl).flush([member]);
     harness.detectChanges();
-    http.expectOne({ url: assignmentUrl, method: 'GET' }).flush({ team, division_team_roster: [] });
+    http.expectOne({ url: rosterUrl, method: 'GET' }).flush([]);
     harness.detectChanges();
     const page = harness.routeNativeElement!;
     expect(page.querySelector('h1')?.textContent).toContain('Plantilla de Local team');
@@ -369,7 +369,7 @@ describe('Admin sections', () => {
     const create = http.expectOne({ url: entryUrl, method: 'POST' });
     expect(create.request.body).toEqual({ is_captain: true, is_substitute: false });
     create.flush(true);
-    http.expectOne(assignmentUrl).flush({ team, division_team_roster: [entry] });
+    http.expectOne({ url: rosterUrl, method: 'GET' }).flush([entry]);
     harness.detectChanges();
     expect(page.querySelector('tbody')?.textContent).toContain(member.nickname);
 
@@ -394,7 +394,7 @@ describe('Admin sections', () => {
     page.querySelector<HTMLTableRowElement>('tbody tr')!.click();
     harness.detectChanges();
     button(page, 'Editar').click();
-    http.expectOne(assignmentUrl).flush({ team, division_team_roster: [entry] });
+    http.expectOne({ url: entryUrl, method: 'GET' }).flush(entry);
     harness.detectChanges();
     expect(dialog.querySelector('#id_member')).toBeNull();
     selectOption(dialog, 'is_captain', 'false');
@@ -402,7 +402,7 @@ describe('Admin sections', () => {
     const update = http.expectOne({ url: entryUrl, method: 'PUT' });
     expect(update.request.body).toEqual({ is_captain: false });
     update.flush(true);
-    http.expectOne(assignmentUrl).flush({ team, division_team_roster: [{ ...entry, is_captain: false }] });
+    http.expectOne({ url: rosterUrl, method: 'GET' }).flush([{ ...entry, is_captain: false }]);
     harness.detectChanges();
 
     button(page, 'Eliminar').click();
@@ -410,7 +410,7 @@ describe('Admin sections', () => {
     http.expectNone({ url: entryUrl, method: 'DELETE' });
     button(page, 'Confirmar eliminación').click();
     http.expectOne({ url: entryUrl, method: 'DELETE' }).flush(true);
-    http.expectOne(assignmentUrl).flush({ team, division_team_roster: [] });
+    http.expectOne({ url: rosterUrl, method: 'GET' }).flush([]);
     harness.detectChanges();
     expect(page.textContent).toContain('No hay registros');
   });

@@ -15,10 +15,10 @@ export interface AdminField {
 export interface AdminSection {
   path: string;
   title: string;
-  endpoint: '/Member' | '/Team' | '/Season' | `/Division/${string}` | `/DivisionTeam/${string}` | `/DivisionTeamRoster/${string}/${string}` | `/Matchday/${string}`;
+  endpoint: '/AdminMember' | '/AdminTeam' | '/AdminSeason' | `/AdminDivision/${string}`
+    | `/AdminDivisionTeam/${string}` | `/AdminDivisionTeamRoster/${string}/${string}` | `/AdminMatchday/${string}`;
   idKey: 'id_member' | 'id_team' | 'id_season' | 'id_division' | 'id_matchday';
-  kind?: 'division-team';
-  rosterSource?: `/DivisionTeam/${string}/${string}`;
+  kind?: 'division-team' | 'division-roster';
   fields: readonly AdminField[];
   deleteWarning?: string;
 }
@@ -35,7 +35,7 @@ const numberFields: readonly AdminField[] = [{ key: 'number', label: 'Número', 
 export const SEASONS_SECTION = {
   path: 'seasons',
   title: 'Temporadas',
-  endpoint: '/Season',
+  endpoint: '/AdminSeason',
   idKey: 'id_season',
   fields: numberFields,
   deleteWarning: 'También se eliminarán sus divisiones y los datos que dependan de ellas en cascada.',
@@ -45,7 +45,7 @@ export function divisionSection(id: string, seasonNumber?: number): AdminSection
   return {
     path: `seasons/${id}`,
     title: seasonNumber === undefined ? 'Divisiones' : `Divisiones de la temporada ${seasonNumber}`,
-    endpoint: `/Division/${id}`,
+    endpoint: `/AdminDivision/${id}`,
     idKey: 'id_division',
     fields: numberFields,
     deleteWarning: 'También se pueden eliminar los datos asociados en cascada.',
@@ -56,7 +56,7 @@ export function matchdaySection(seasonId: string, divisionId: string, divisionNu
   return {
     path: `seasons/${seasonId}/divisions/${divisionId}/matchdays`,
     title: `Jornadas de la división ${divisionNumber}`,
-    endpoint: `/Matchday/${divisionId}`,
+    endpoint: `/AdminMatchday/${divisionId}`,
     idKey: 'id_matchday',
     fields: [
       ...numberFields,
@@ -74,7 +74,7 @@ export function divisionTeamSection(
   return {
     path: `seasons/${seasonId}/divisions/${divisionId}/teams`,
     title: `Equipos de la división ${divisionNumber}`,
-    endpoint: `/DivisionTeam/${divisionId}`,
+    endpoint: `/AdminDivisionTeam/${divisionId}`,
     idKey: 'id_team',
     kind: 'division-team',
     fields: [
@@ -93,8 +93,8 @@ export function divisionRosterSection(
   return {
     path: `seasons/${seasonId}/divisions/${divisionId}/teams/${teamId}/roster`,
     title: `Plantilla de ${teamName}`,
-    endpoint: `/DivisionTeamRoster/${divisionId}/${teamId}`,
-    rosterSource: `/DivisionTeam/${divisionId}/${teamId}`,
+    endpoint: `/AdminDivisionTeamRoster/${divisionId}/${teamId}`,
+    kind: 'division-roster',
     idKey: 'id_member',
     fields: [
       { key: 'id_member', label: 'Miembro', required: true, options: members, createOnly: true },
@@ -108,7 +108,7 @@ export function divisionRosterSection(
 export const MEMBERS_SECTION: AdminSection = {
   path: 'members',
   title: 'Miembros',
-  endpoint: '/Member',
+  endpoint: '/AdminMember',
   idKey: 'id_member',
   fields: [
     { key: 'nickname', label: 'Apodo', required: true },
@@ -121,7 +121,7 @@ export const MEMBERS_SECTION: AdminSection = {
 export const TEAMS_SECTION: AdminSection = {
   path: 'teams',
   title: 'Equipos',
-  endpoint: '/Team',
+  endpoint: '/AdminTeam',
   idKey: 'id_team',
   fields: [
     { key: 'name', label: 'Nombre', required: true },

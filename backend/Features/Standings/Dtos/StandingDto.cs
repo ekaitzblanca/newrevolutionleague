@@ -1,4 +1,4 @@
-using NewRevolutionLeague.Features.Teams.Dtos;
+using NewRevolutionLeague.Features.Admin.Teams.Dtos;
 
 namespace NewRevolutionLeague.Features.Standings.Dtos;
 

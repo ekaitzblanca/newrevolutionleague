@@ -18,6 +18,8 @@ The deployed backend allows `http://localhost:4201` via CORS across the API for 
 
 Run `npm run build` and `npm test -- --watch=false` to validate the workspace. The tests mock HTTP and do not change the deployed database.
 
-From a division's team list, open **Ver plantilla** to add or remove current members and set their captain or substitute roles. Removing a roster entry does not delete the member or match results. This requires a backend deployment with the `DivisionTeamRoster` write endpoints.
+The panel uses the `AdminMember`, `AdminTeam`, `AdminSeason`, `AdminDivision`, `AdminDivisionTeam`, `AdminDivisionTeamRoster`, and `AdminMatchday` endpoints. Deploy a backend with these routes before using this version of the panel.
 
-From a season's division list, open **Ver jornadas** to create or edit matchday numbers and dates. Deleting a matchday also deletes its matches and results. This requires a backend deployment with the `Matchday` endpoints.
+From a division's team list, open **Ver plantilla** to add or remove current members and set their captain or substitute roles. Removing a roster entry does not delete the member or match results.
+
+From a season's division list, open **Ver jornadas** to create or edit matchday numbers and dates. Deleting a matchday also deletes its matches and results.

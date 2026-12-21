@@ -9,7 +9,6 @@ export class AdminApiService {
   private readonly http = inject(HttpClient);
 
   list(section: AdminSection) {
-    if (section.rosterSource) return this.listRoster(section.rosterSource);
     return this.http.get<unknown>(endpointUrl(section)).pipe(map(value => {
       if (!Array.isArray(value)) throw invalidResponse();
       return value.map(row => parseRow(section, row));
@@ -17,18 +16,11 @@ export class AdminApiService {
   }
 
   get(section: AdminSection, id: string) {
-    if (section.rosterSource) {
-      return this.listRoster(section.rosterSource).pipe(map(rows => {
-        const row = rows.find(entry => entry.id === id);
-        if (!row) throw new Error('This member is no longer on the roster.');
-        return row;
-      }));
-    }
     return this.http.get<unknown>(resourceUrl(section, id)).pipe(map(row => parseRow(section, row)));
   }
 
   save(section: AdminSection, id: string | null, values: AdminValues): Observable<void> {
-    if (section.kind === 'division-team' || section.rosterSource) {
+    if (section.kind === 'division-team' || section.kind === 'division-roster') {
       const { [section.idKey]: key, ...body } = values;
       const response = id === null
         ? this.http.post<unknown>(resourceUrl(section, parseId(key)), body)
@@ -46,25 +38,6 @@ export class AdminApiService {
       if (value !== true) throw new Error('The API did not confirm deletion.');
     }));
   }
-
-  private listRoster(source: NonNullable<AdminSection['rosterSource']>): Observable<AdminRow[]> {
-    return this.http.get<unknown>(`${environment.apiUrl}${source}`).pipe(map(value => {
-      const assignment = parseObject(value);
-      const teamId = parseId(parseObject(assignment['team'])['id_team']);
-      const roster = assignment['division_team_roster'];
-      if (teamId.toLowerCase() !== source.split('/').at(-1)?.toLowerCase() || !Array.isArray(roster)) {
-        throw invalidResponse();
-      }
-      return roster.map((entry: unknown) => {
-        const row = parseObject(entry);
-        const id = parseId(parseObject(row['member'])['id_member']);
-        const captain = row['is_captain'];
-        const substitute = row['is_substitute'];
-        if (typeof captain !== 'boolean' || typeof substitute !== 'boolean') throw invalidResponse();
-        return { id, values: { id_member: id, is_captain: captain, is_substitute: substitute } };
-      });
-    }));
-  }
 }
 
 function resourceUrl(section: AdminSection, id: string): string {
@@ -77,6 +50,13 @@ function endpointUrl(section: AdminSection): string {
 
 function parseRow(section: AdminSection, value: unknown): AdminRow {
   const row = parseObject(value);
+  if (section.kind === 'division-roster') {
+    const id = parseId(parseObject(row['member'])['id_member']);
+    const captain = row['is_captain'];
+    const substitute = row['is_substitute'];
+    if (typeof captain !== 'boolean' || typeof substitute !== 'boolean') throw invalidResponse();
+    return { id, values: { id_member: id, is_captain: captain, is_substitute: substitute } };
+  }
   if (section.kind === 'division-team') {
     const id = parseId(parseObject(row['team'])['id_team']);
     return {
