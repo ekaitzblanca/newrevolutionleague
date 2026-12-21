@@ -366,6 +366,8 @@ describe('Admin sections', () => {
     const game = { id_match_game: gameId, id_match: matchId, game_number: 1 };
     http.expectOne({ url: gamesUrl, method: 'GET' }).flush([game]);
     harness.detectChanges();
+    expect(page.querySelector('a[aria-label="Ver jugadores del juego 1"]')?.getAttribute('href'))
+      .toBe(`${matchesPath}/${matchId}/games/${gameId}/players`);
 
     page.querySelector<HTMLTableRowElement>('tbody tr')!.click();
     harness.detectChanges();
@@ -388,6 +390,76 @@ describe('Admin sections', () => {
     button(page, 'Confirmar eliminación').click();
     http.expectOne({ url: gameUrl, method: 'DELETE' }).flush(true);
     http.expectOne({ url: gamesUrl, method: 'GET' }).flush([]);
+    harness.detectChanges();
+    expect(page.textContent).toContain('No hay registros');
+  });
+
+  it('manages player results by game and member, distinguishing missing stats from zero', async () => {
+    const gameId = '11111111-1111-1111-1111-111111111111';
+    const gamesPath = `/seasons/${id}/divisions/${id}/matchdays/${id}/matches/${id}/games`;
+    const playersUrl = `${environment.apiUrl}/AdminGamePlayer/${gameId}`;
+    const playerUrl = `${playersUrl}/${id}`;
+    const harness = await RouterTestingHarness.create(`${gamesPath}/${gameId}/players`);
+    http.expectOne(`${environment.apiUrl}/AdminMatchGame/${id}/${gameId}`).flush({
+      id_match_game: gameId, id_match: id, game_number: 2,
+    });
+    http.expectOne(memberUrl).flush([member]);
+    harness.detectChanges();
+    http.expectOne(playersUrl).flush([]);
+    harness.detectChanges();
+    const page = harness.routeNativeElement!;
+    const dialog = mockDialog(page);
+    expect(page.querySelector('h1')?.textContent).toContain('Jugadores del juego 2');
+    expect(page.querySelector('a')?.getAttribute('href')).toBe(gamesPath);
+
+    const enter = (key: string, value: string) => {
+      const input = dialog.querySelector<HTMLInputElement>(`#${key}`)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    };
+    button(page, 'Nuevo registro').click();
+    harness.detectChanges();
+    selectOption(dialog, 'id_member', id);
+    selectOption(dialog, 'side', 'HOME');
+    enter('goals', '0');
+    button(dialog, 'Guardar').click();
+    const create = http.expectOne({ url: playerUrl, method: 'POST' });
+    expect(create.request.body).toEqual({ side: 'HOME', goals: 0 });
+    create.flush(true);
+    const player = {
+      id_match_game: gameId, member, side: 'HOME', score: null, goals: 0,
+      assists: null, saves: null, shots: null, demolitions: null,
+    };
+    http.expectOne(playersUrl).flush([player]);
+    harness.detectChanges();
+    expect(page.querySelector('tbody')?.textContent).toContain(member.nickname);
+    page.querySelector<HTMLTableRowElement>('tbody tr')!.click();
+    harness.detectChanges();
+    button(page, 'Editar').click();
+    http.expectOne({ url: playerUrl, method: 'GET' }).flush(player);
+    harness.detectChanges();
+    expect(dialog.querySelector('#id_member')).toBeNull();
+    expect(dialog.querySelector<HTMLInputElement>('#goals')?.value).toBe('0');
+    enter('goals', '');
+    button(dialog, 'Guardar').click();
+    http.expectNone({ url: playerUrl, method: 'PUT' });
+    harness.detectChanges();
+    expect(dialog.textContent).toContain('pero no quitarlo');
+
+    enter('goals', '0');
+    enter('assists', '2');
+    button(dialog, 'Guardar').click();
+    const update = http.expectOne({ url: playerUrl, method: 'PUT' });
+    expect(update.request.body).toEqual({ assists: 2 });
+    update.flush(true);
+    http.expectOne(playersUrl).flush([{ ...player, assists: 2 }]);
+    harness.detectChanges();
+    button(page, 'Eliminar').click();
+    harness.detectChanges();
+    http.expectNone({ url: playerUrl, method: 'DELETE' });
+    button(page, 'Confirmar eliminación').click();
+    http.expectOne({ url: playerUrl, method: 'DELETE' }).flush(true);
+    http.expectOne(playersUrl).flush([]);
     harness.detectChanges();
     expect(page.textContent).toContain('No hay registros');
   });

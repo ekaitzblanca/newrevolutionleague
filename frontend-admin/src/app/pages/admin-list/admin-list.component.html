@@ -61,7 +61,13 @@
           @if (control.touched && control.invalid) {
             <span class="error" [id]="field.key + '-error'">
               @switch (field.kind) {
-                @case ('integer') { Introduce un número entero válido. }
+                @case ('integer') {
+                  @if (!control.value.trim() && !field.required && current.row?.values?.[field.key] !== null) {
+                    La API permite cambiar el valor, pero no quitarlo.
+                  } @else {
+                    Introduce un número entero válido.
+                  }
+                }
                 @case ('date') {
                   @if (!control.value && !field.required && current.row?.values?.[field.key]) {
                     La API permite cambiar la fecha, pero no quitarla.
@@ -94,6 +100,8 @@
         y <strong>{{ displayValue(row, section().fields[1]) }}</strong>.</p>
     } @else if (section().idKey === 'id_match_game') {
       <p>Se eliminará el juego <strong>{{ row.values['game_number'] }}</strong>.</p>
+    } @else if (section().kind === 'game-player') {
+      <p>Se quitará a <strong>{{ displayValue(row, section().fields[0]) }}</strong> del juego.</p>
     } @else if (section().kind === 'division-roster') {
       <p>Se quitará a <strong>{{ displayValue(row, section().fields[0]) }}</strong> de la plantilla.</p>
     } @else if (section().kind === 'division-team') {
@@ -144,6 +152,7 @@
             @if (section().idKey === 'id_division') { <th scope="col">Equipos</th><th scope="col">Jornadas</th> }
             @if (section().idKey === 'id_matchday') { <th scope="col">Partidos</th> }
             @if (section().idKey === 'id_match') { <th scope="col">Juegos</th> }
+            @if (section().idKey === 'id_match_game') { <th scope="col">Jugadores</th> }
             @if (section().kind === 'division-team') { <th scope="col">Plantilla</th> }
           </tr>
         </thead>
@@ -186,6 +195,12 @@
                 <td>
                   <a [routerLink]="['/' + section().path, row.id, 'games']" (click)="$event.stopPropagation()"
                     [attr.aria-label]="'Ver juegos de ' + row.labels?.['id_team_home'] + ' contra ' + row.labels?.['id_team_away']">Ver juegos</a>
+                </td>
+              }
+              @if (section().idKey === 'id_match_game') {
+                <td>
+                  <a [routerLink]="['/' + section().path, row.id, 'players']" (click)="$event.stopPropagation()"
+                    [attr.aria-label]="'Ver jugadores del juego ' + row.values['game_number']">Ver jugadores</a>
                 </td>
               }
               @if (section().kind === 'division-team') {

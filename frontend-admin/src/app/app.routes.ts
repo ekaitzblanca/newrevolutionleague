@@ -4,6 +4,11 @@ import { ADMIN_SECTIONS } from './interfaces/admin-section.interface';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'members' },
   {
+    path: 'seasons/:seasonId/divisions/:divisionId/matchdays/:matchdayId/matches/:matchId/games/:gameId/players',
+    title: 'Jugadores del juego | NRL Admin',
+    loadComponent: () => import('./pages/game-players/game-players.component').then(m => m.GamePlayersComponent),
+  },
+  {
     path: 'seasons/:seasonId/divisions/:divisionId/matchdays/:matchdayId/matches/:matchId/games',
     title: 'Juegos del partido | NRL Admin',
     loadComponent: () => import('./pages/match-games/match-games.component').then(m => m.MatchGamesComponent),

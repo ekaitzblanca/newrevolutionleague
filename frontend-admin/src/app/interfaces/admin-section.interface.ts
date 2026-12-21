@@ -18,9 +18,9 @@ export interface AdminSection {
   title: string;
   endpoint: '/AdminMember' | '/AdminTeam' | '/AdminSeason' | `/AdminDivision/${string}`
     | `/AdminDivisionTeam/${string}` | `/AdminDivisionTeamRoster/${string}/${string}` | `/AdminMatchday/${string}`
-    | `/AdminMatch/${string}` | `/AdminMatchGame/${string}`;
+    | `/AdminMatch/${string}` | `/AdminMatchGame/${string}` | `/AdminGamePlayer/${string}`;
   idKey: 'id_member' | 'id_team' | 'id_season' | 'id_division' | 'id_matchday' | 'id_match' | 'id_match_game';
-  kind?: 'division-team' | 'division-roster' | 'match';
+  kind?: 'division-team' | 'division-roster' | 'match' | 'game-player';
   fields: readonly AdminField[];
   deleteWarning?: string;
 }
@@ -102,14 +102,37 @@ export function matchSection(
   };
 }
 
-export function matchGameSection(matchesPath: string, matchId: string, home: string, away: string): AdminSection {
+export function matchGameSection(matchesPath: string, matchId: string, home?: string, away?: string): AdminSection {
   return {
     path: `${matchesPath}/${matchId}/games`,
-    title: `Juegos de ${home} contra ${away}`,
+    title: home === undefined || away === undefined ? 'Juegos del partido' : `Juegos de ${home} contra ${away}`,
     endpoint: `/AdminMatchGame/${matchId}`,
     idKey: 'id_match_game',
     fields: [{ key: 'game_number', label: 'Número de juego', required: true, kind: 'integer' }],
     deleteWarning: 'También se pueden eliminar los resultados de jugadores asociados al juego.',
+  };
+}
+
+export function gamePlayerSection(
+  gamesPath: string, gameId: string, number: number, members: readonly AdminOption[],
+): AdminSection {
+  return {
+    path: `${gamesPath}/${gameId}/players`,
+    title: `Jugadores del juego ${number}`,
+    endpoint: `/AdminGamePlayer/${gameId}`,
+    idKey: 'id_member',
+    kind: 'game-player',
+    fields: [
+      { key: 'id_member', label: 'Miembro', required: true, options: members, createOnly: true },
+      { key: 'side', label: 'Lado', required: true, options: MATCH_SIDES },
+      { key: 'score', label: 'Puntuación', kind: 'integer' },
+      { key: 'goals', label: 'Goles', kind: 'integer' },
+      { key: 'assists', label: 'Asistencias', kind: 'integer' },
+      { key: 'saves', label: 'Paradas', kind: 'integer' },
+      { key: 'shots', label: 'Tiros', kind: 'integer' },
+      { key: 'demolitions', label: 'Demoliciones', kind: 'integer' },
+    ],
+    deleteWarning: 'Se eliminarán sus estadísticas de este juego, no la ficha del miembro.',
   };
 }
 

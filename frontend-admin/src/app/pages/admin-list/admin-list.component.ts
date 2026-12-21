@@ -182,6 +182,7 @@ export class AdminListComponent implements OnInit {
     const values: AdminValues = {};
     for (const field of this.editorFields()) {
       const text = editor.form.controls[field.key].value.trim();
+      if (field.kind === 'integer' && !text) continue;
       const value = field.kind === 'integer' ? Number(text) : field.kind === 'boolean' ? text === 'true' : text;
       if (editor.row && value === (editor.row.values[field.key] ?? '')) continue;
       values[field.key] = editor.row === null && !text ? null : value;
@@ -236,7 +237,11 @@ export class AdminListComponent implements OnInit {
       form.addControl(field.key, new FormControl(String(row?.values[field.key] ?? (field.kind === 'boolean' ? false : '')), {
         nonNullable: true,
         validators: field.kind === 'integer'
-          ? control => /^-?\d+$/.test(control.value.trim()) && isAdminInteger(Number(control.value)) ? null : { integer: true }
+          ? control => {
+            const text = control.value.trim();
+            if (!text && !field.required && typeof row?.values[field.key] !== 'number') return null;
+            return /^-?\d+$/.test(text) && isAdminInteger(Number(text)) ? null : { integer: true };
+          }
           : field.kind === 'date' ? control =>
             isAdminDate(control.value) || (!control.value && !field.required && !row?.values[field.key])
               ? null : { date: true }

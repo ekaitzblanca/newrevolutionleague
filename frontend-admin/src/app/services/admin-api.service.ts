@@ -23,7 +23,7 @@ export class AdminApiService {
   }
 
   save(section: AdminSection, id: string | null, values: AdminValues): Observable<void> {
-    if (section.kind === 'division-team' || section.kind === 'division-roster') {
+    if (section.kind === 'division-team' || section.kind === 'division-roster' || section.kind === 'game-player') {
       const { [section.idKey]: key, ...body } = values;
       const response = id === null
         ? this.http.post<unknown>(resourceUrl(section, parseId(key)), body)
@@ -52,7 +52,11 @@ function endpointUrl(section: AdminSection): string {
 }
 
 function parseRow(section: AdminSection, value: unknown): AdminRow {
-  const row = parseObject(value);
+  let row = parseObject(value);
+  if (section.kind === 'game-player') {
+    if (!MATCH_SIDES.some(option => option.id === row['side'])) throw invalidResponse();
+    row = { ...row, id_member: parseId(parseObject(row['member'])['id_member']) };
+  }
   if (section.kind === 'division-roster') {
     const id = parseId(parseObject(row['member'])['id_member']);
     const captain = row['is_captain'];
