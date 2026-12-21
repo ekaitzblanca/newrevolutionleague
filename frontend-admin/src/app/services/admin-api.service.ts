@@ -2,17 +2,20 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../environments/environment';
-import { AdminRow, AdminSection, AdminValues } from '../interfaces/admin-section.interface';
+import { AdminOption, AdminRow, AdminSection, AdminValues, MATCH_SIDES, MATCH_STATUSES } from '../interfaces/admin-section.interface';
 
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
   private readonly http = inject(HttpClient);
 
   list(section: AdminSection) {
-    return this.http.get<unknown>(endpointUrl(section)).pipe(map(value => {
-      if (!Array.isArray(value)) throw invalidResponse();
-      return value.map(row => parseRow(section, row));
-    }));
+    return this.http.get<unknown>(endpointUrl(section)).pipe(map(value => parseList(value, row => parseRow(section, row))));
+  }
+
+  divisionTeamOptions(divisionId: string): Observable<AdminOption[]> {
+    return this.http.get<unknown>(`${environment.apiUrl}/AdminDivisionTeam/${parseId(divisionId)}`).pipe(
+      map(value => parseList(value, row => parseTeamOption(parseObject(row)['team']))),
+    );
   }
 
   get(section: AdminSection, id: string) {
@@ -68,6 +71,22 @@ function parseRow(section: AdminSection, value: unknown): AdminRow {
       },
     };
   }
+  if (section.kind === 'match') {
+    const home = parseTeamOption(row['team_home']);
+    const away = parseTeamOption(row['team_away']);
+    const status = row['status'];
+    const winner = row['forfeit_winner'];
+    const date = row['scheduled_at'];
+    if (typeof status !== 'string' || !MATCH_STATUSES.some(option => option.id === status) ||
+        (winner !== null && (typeof winner !== 'string' || !MATCH_SIDES.some(option => option.id === winner))) ||
+        (date !== null && !isAdminDate(date))) throw invalidResponse();
+
+    return {
+      id: parseId(row['id_match']),
+      values: { id_team_home: home.id, id_team_away: away.id, scheduled_at: date, status, forfeit_winner: winner },
+      labels: { id_team_home: home.label, id_team_away: away.label },
+    };
+  }
   const values: AdminValues = {};
   for (const field of section.fields) {
     const fieldValue = row[field.key];
@@ -78,6 +97,18 @@ function parseRow(section: AdminSection, value: unknown): AdminRow {
     else throw invalidResponse();
   }
   return { id: parseId(row[section.idKey]), values };
+}
+
+function parseList<T>(value: unknown, parse: (row: unknown) => T): T[] {
+  if (!Array.isArray(value)) throw invalidResponse();
+  return value.map(parse);
+}
+
+function parseTeamOption(value: unknown): AdminOption {
+  const team = parseObject(value);
+  const name = team['name'];
+  if (typeof name !== 'string') throw invalidResponse();
+  return { id: parseId(team['id_team']), label: name };
 }
 
 function parseObject(value: unknown): Record<string, unknown> {

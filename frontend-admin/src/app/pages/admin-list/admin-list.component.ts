@@ -125,7 +125,8 @@ export class AdminListComponent implements OnInit {
   protected displayValue(row: AdminRow, field: AdminField): string | number {
     const value = row.values[field.key];
     if (typeof value === 'boolean') return value ? 'Sí' : 'No';
-    return field.options?.find(option => option.id === value)?.label ?? (value === '' ? '—' : (value ?? '—'));
+    return row.labels?.[field.key] ?? field.options?.find(option => option.id === value)?.label
+      ?? (value === '' ? '—' : (value ?? '—'));
   }
 
   protected optionsFor(field: AdminField, row: AdminRow | null) {
@@ -137,7 +138,7 @@ export class AdminListComponent implements OnInit {
     }
     const assigned = row?.values[field.key];
     return typeof assigned === 'string' && !options.some(option => option.id === assigned)
-      ? [{ id: assigned, label: assigned }, ...options]
+      ? [{ id: assigned, label: row?.labels?.[field.key] ?? assigned }, ...options]
       : options;
   }
 
@@ -236,7 +237,9 @@ export class AdminListComponent implements OnInit {
         nonNullable: true,
         validators: field.kind === 'integer'
           ? control => /^-?\d+$/.test(control.value.trim()) && isAdminInteger(Number(control.value)) ? null : { integer: true }
-          : field.kind === 'date' ? control => isAdminDate(control.value) ? null : { date: true }
+          : field.kind === 'date' ? control =>
+            isAdminDate(control.value) || (!control.value && !field.required && !row?.values[field.key])
+              ? null : { date: true }
           : field.required ? [Validators.required, Validators.pattern(/\S/)] : null,
       }));
     }

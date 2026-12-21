@@ -1,0 +1,12 @@
+<p><a [routerLink]="['/seasons', seasonId(), 'divisions', divisionId(), 'matchdays']">Volver a jornadas</a></p>
+@let current = state();
+@switch (current.status) {
+  @case ('loading') { <p role="status">Cargando jornada y equipos…</p> }
+  @case ('invalid') { <p role="alert">El identificador de la temporada, la división o la jornada no es válido.</p> }
+  @case ('error') { <p role="alert">No se pudo cargar la jornada o los equipos de la división.</p> }
+  @case ('loaded') {
+    @for (section of [current.section]; track section.path) {
+      <app-admin-list [section]="section" />
+    }
+  }
+}

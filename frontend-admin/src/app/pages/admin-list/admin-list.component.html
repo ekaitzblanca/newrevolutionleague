@@ -42,7 +42,7 @@
               [attr.aria-invalid]="control.touched && control.invalid ? 'true' : null"
               [attr.aria-describedby]="control.touched && control.invalid ? field.key + '-error' : null">
               @if (field.kind !== 'boolean' && (field.required || !current.row?.values?.[field.key])) {
-                <option value="" [disabled]="!!field.required">{{ field.required ? 'Selecciona una opción' : 'Sin entrenador' }}</option>
+                <option value="" [disabled]="!!field.required">{{ field.required ? 'Selecciona una opción' : (field.emptyOptionLabel ?? 'Sin entrenador') }}</option>
               }
               @for (option of options; track option.id) {
                 <option [value]="option.id">{{ option.label }}</option>
@@ -62,7 +62,13 @@
             <span class="error" [id]="field.key + '-error'">
               @switch (field.kind) {
                 @case ('integer') { Introduce un número entero válido. }
-                @case ('date') { Introduce una fecha válida. }
+                @case ('date') {
+                  @if (!control.value && !field.required && current.row?.values?.[field.key]) {
+                    La API permite cambiar la fecha, pero no quitarla.
+                  } @else {
+                    Introduce una fecha válida.
+                  }
+                }
                 @default { Introduce un valor. }
               }
             </span>
@@ -83,7 +89,10 @@
 @if (pendingDelete(); as row) {
   <section class="panel" aria-labelledby="delete-heading">
     <h2 id="delete-heading">Confirmar eliminación</h2>
-    @if (section().kind === 'division-roster') {
+    @if (section().kind === 'match') {
+      <p>Se eliminará el partido entre <strong>{{ displayValue(row, section().fields[0]) }}</strong>
+        y <strong>{{ displayValue(row, section().fields[1]) }}</strong>.</p>
+    } @else if (section().kind === 'division-roster') {
       <p>Se quitará a <strong>{{ displayValue(row, section().fields[0]) }}</strong> de la plantilla.</p>
     } @else if (section().kind === 'division-team') {
       <p>Se quitará a <strong>{{ displayValue(row, section().fields[0]) }}</strong> de la división.</p>
@@ -131,6 +140,7 @@
             }
             @if (section().idKey === 'id_season') { <th scope="col">Divisiones</th> }
             @if (section().idKey === 'id_division') { <th scope="col">Equipos</th><th scope="col">Jornadas</th> }
+            @if (section().idKey === 'id_matchday') { <th scope="col">Partidos</th> }
             @if (section().kind === 'division-team') { <th scope="col">Plantilla</th> }
           </tr>
         </thead>
@@ -161,6 +171,12 @@
                 <td>
                   <a [routerLink]="['/' + section().path, 'divisions', row.id, 'matchdays']" (click)="$event.stopPropagation()"
                     [attr.aria-label]="'Ver jornadas de la división ' + row.values['number']">Ver jornadas</a>
+                </td>
+              }
+              @if (section().idKey === 'id_matchday') {
+                <td>
+                  <a [routerLink]="['/' + section().path, row.id, 'matches']" (click)="$event.stopPropagation()"
+                    [attr.aria-label]="'Ver partidos de la jornada ' + row.values['number']">Ver partidos</a>
                 </td>
               }
               @if (section().kind === 'division-team') {

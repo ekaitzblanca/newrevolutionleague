@@ -9,6 +9,7 @@ export interface AdminField {
   required?: boolean;
   kind?: 'integer' | 'boolean' | 'date';
   options?: readonly AdminOption[];
+  emptyOptionLabel?: string;
   createOnly?: boolean;
 }
 
@@ -16,9 +17,10 @@ export interface AdminSection {
   path: string;
   title: string;
   endpoint: '/AdminMember' | '/AdminTeam' | '/AdminSeason' | `/AdminDivision/${string}`
-    | `/AdminDivisionTeam/${string}` | `/AdminDivisionTeamRoster/${string}/${string}` | `/AdminMatchday/${string}`;
-  idKey: 'id_member' | 'id_team' | 'id_season' | 'id_division' | 'id_matchday';
-  kind?: 'division-team' | 'division-roster';
+    | `/AdminDivisionTeam/${string}` | `/AdminDivisionTeamRoster/${string}/${string}` | `/AdminMatchday/${string}`
+    | `/AdminMatch/${string}`;
+  idKey: 'id_member' | 'id_team' | 'id_season' | 'id_division' | 'id_matchday' | 'id_match';
+  kind?: 'division-team' | 'division-roster' | 'match';
   fields: readonly AdminField[];
   deleteWarning?: string;
 }
@@ -28,6 +30,7 @@ export type AdminValues = Record<string, string | number | boolean | null>;
 export interface AdminRow {
   id: string;
   values: AdminValues;
+  labels?: Readonly<Record<string, string>>;
 }
 
 const numberFields: readonly AdminField[] = [{ key: 'number', label: 'Número', required: true, kind: 'integer' }];
@@ -52,10 +55,10 @@ export function divisionSection(id: string, seasonNumber?: number): AdminSection
   };
 }
 
-export function matchdaySection(seasonId: string, divisionId: string, divisionNumber: number): AdminSection {
+export function matchdaySection(seasonId: string, divisionId: string, divisionNumber?: number): AdminSection {
   return {
     path: `seasons/${seasonId}/divisions/${divisionId}/matchdays`,
-    title: `Jornadas de la división ${divisionNumber}`,
+    title: divisionNumber === undefined ? 'Jornadas' : `Jornadas de la división ${divisionNumber}`,
     endpoint: `/AdminMatchday/${divisionId}`,
     idKey: 'id_matchday',
     fields: [
@@ -64,6 +67,38 @@ export function matchdaySection(seasonId: string, divisionId: string, divisionNu
       { key: 'finish_date', label: 'Fecha de fin', required: true, kind: 'date' },
     ],
     deleteWarning: 'También se eliminarán los partidos de esta jornada y sus resultados.',
+  };
+}
+
+export const MATCH_STATUSES = [
+  { id: 'PENDING', label: 'Pendiente' },
+  { id: 'SCHEDULED', label: 'Programado' },
+  { id: 'PLAYED', label: 'Jugado' },
+  { id: 'FORFEIT', label: 'Incomparecencia' },
+] satisfies readonly AdminOption[];
+
+export const MATCH_SIDES = [
+  { id: 'HOME', label: 'Local' },
+  { id: 'AWAY', label: 'Visitante' },
+] satisfies readonly AdminOption[];
+
+export function matchSection(
+  matchdaysPath: string, matchdayId: string, number: number, teams: readonly AdminOption[],
+): AdminSection {
+  return {
+    path: `${matchdaysPath}/${matchdayId}/matches`,
+    title: `Partidos de la jornada ${number}`,
+    endpoint: `/AdminMatch/${matchdayId}`,
+    idKey: 'id_match',
+    kind: 'match',
+    fields: [
+      { key: 'id_team_home', label: 'Local', required: true, options: teams },
+      { key: 'id_team_away', label: 'Visitante', required: true, options: teams },
+      { key: 'scheduled_at', label: 'Fecha', kind: 'date' },
+      { key: 'status', label: 'Estado', required: true, options: MATCH_STATUSES },
+      { key: 'forfeit_winner', label: 'Ganador por incomparecencia', options: MATCH_SIDES, emptyOptionLabel: 'Sin ganador' },
+    ],
+    deleteWarning: 'También se pueden eliminar los juegos y resultados asociados.',
   };
 }
 
