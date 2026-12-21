@@ -152,6 +152,143 @@ describe('Admin sections', () => {
     expect(harness.routeNativeElement?.querySelector('app-admin-list')).toBeNull();
   });
 
+  it('manages team assignments from a division using both route IDs', async () => {
+    const divisionId = '11111111-1111-1111-1111-111111111111';
+    const teamId = '22222222-2222-2222-2222-222222222222';
+    const coachId = '33333333-3333-3333-3333-333333333333';
+    const division = { id_division: divisionId, number: 2 };
+    const team = { id_team: teamId, name: 'Local team', tag: 'LCL', logo: null };
+    const coach = { ...member, id_member: coachId, nickname: 'Local coach' };
+    const assignment = { team, manager: member, coach: null };
+    const divisionsUrl = `${environment.apiUrl}/Division/${id}`;
+    const assignmentsUrl = `${environment.apiUrl}/DivisionTeam/${divisionId}`;
+    const assignmentUrl = `${assignmentsUrl}/${teamId}`;
+    const harness = await RouterTestingHarness.create(`/seasons/${id}`);
+    http.expectOne(`${environment.apiUrl}/Season/${id}`).flush({ id_season: id, number: 6 });
+    harness.detectChanges();
+    http.expectOne(divisionsUrl).flush([division]);
+    harness.detectChanges();
+    const link = harness.routeNativeElement!.querySelector<HTMLAnchorElement>('tbody a')!;
+    const path = `/seasons/${id}/divisions/${divisionId}/teams`;
+    expect(link.getAttribute('href')).toBe(path);
+
+    await harness.navigateByUrl(path);
+    harness.detectChanges();
+    http.expectOne(`${divisionsUrl}/${divisionId}`).flush(division);
+    http.expectOne(teamUrl).flush([team]);
+    http.expectOne(memberUrl).flush([member, coach]);
+    harness.detectChanges();
+    http.expectOne(assignmentsUrl).flush([]);
+    harness.detectChanges();
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('h1')?.textContent).toContain('división 2');
+    const dialog = mockDialog(page);
+    button(page, 'Nuevo registro').click();
+    harness.detectChanges();
+    selectOption(dialog, 'id_team', teamId);
+    button(page, 'Guardar').click();
+    http.expectNone({ url: assignmentUrl, method: 'POST' });
+    selectOption(dialog, 'manager', id);
+    button(page, 'Guardar').click();
+    const create = http.expectOne({ url: assignmentUrl, method: 'POST' });
+    expect(create.request.body).toEqual({ manager: id, coach: null });
+    create.flush(true);
+    http.expectOne(assignmentsUrl).flush([assignment]);
+    harness.detectChanges();
+    expect(page.querySelector('tbody')?.textContent).toContain('Local team (LCL)');
+    expect(page.querySelector('tbody')?.textContent).toContain(member.nickname);
+    expect(page.querySelector('tbody a')?.getAttribute('href')).toBe(`${path}/${teamId}/roster`);
+
+    button(page, 'Nuevo registro').click();
+    harness.detectChanges();
+    expect(dialog.querySelector(`#id_team option[value="${teamId}"]`)).toBeNull();
+    button(dialog, 'Cancelar').click();
+    harness.detectChanges();
+
+    page.querySelector<HTMLTableRowElement>('tbody tr')!.click();
+    harness.detectChanges();
+    button(page, 'Editar').click();
+    http.expectOne({ url: assignmentUrl, method: 'GET' }).flush(assignment);
+    harness.detectChanges();
+    expect(dialog.querySelector('#id_team')).toBeNull();
+    selectOption(dialog, 'coach', coachId);
+    button(dialog, 'Guardar').click();
+    const update = http.expectOne({ url: assignmentUrl, method: 'PUT' });
+    expect(update.request.body).toEqual({ coach: coachId });
+    update.flush(false);
+    harness.detectChanges();
+    expect(dialog.open).toBe(true);
+    expect(dialog.querySelector('[role="alert"]')?.textContent).toContain('No se pudo confirmar el guardado');
+    button(dialog, 'Guardar').click();
+    http.expectOne({ url: assignmentUrl, method: 'PUT' }).flush(true);
+    http.expectOne(assignmentsUrl).flush([{ ...assignment, coach }]);
+    harness.detectChanges();
+    expect(page.querySelector('tbody')?.textContent).toContain(coach.nickname);
+
+    button(page, 'Eliminar').click();
+    harness.detectChanges();
+    expect(page.textContent).toContain('no el equipo');
+    http.expectNone({ url: assignmentUrl, method: 'DELETE' });
+    button(page, 'Confirmar eliminación').click();
+    http.expectOne({ url: assignmentUrl, method: 'DELETE' }).flush(true);
+    http.expectOne(assignmentsUrl).flush([]);
+    harness.detectChanges();
+    expect(page.textContent).toContain('No hay registros');
+  });
+
+  it('manages the active roster with member IDs in the URL and boolean roles', async () => {
+    const divisionId = '11111111-1111-1111-1111-111111111111';
+    const teamId = '22222222-2222-2222-2222-222222222222';
+    const team = { id_team: teamId, name: 'Local team', tag: 'LCL', logo: null };
+    const assignmentUrl = `${environment.apiUrl}/DivisionTeam/${divisionId}/${teamId}`;
+    const entryUrl = `${environment.apiUrl}/DivisionTeamRoster/${divisionId}/${teamId}/${id}`;
+    const entry = { member, is_captain: true, is_substitute: false };
+    const harness = await RouterTestingHarness.create(`/seasons/${id}/divisions/${divisionId}/teams/${teamId}/roster`);
+    http.expectOne(`${environment.apiUrl}/Division/${id}/${divisionId}`).flush({ id_division: divisionId, number: 2 });
+    http.expectOne(`${teamUrl}/${teamId}`).flush(team);
+    http.expectOne(memberUrl).flush([member]);
+    harness.detectChanges();
+    http.expectOne({ url: assignmentUrl, method: 'GET' }).flush({ team, division_team_roster: [] });
+    harness.detectChanges();
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('h1')?.textContent).toContain('Plantilla de Local team');
+    const dialog = mockDialog(page);
+    button(page, 'Nuevo registro').click();
+    harness.detectChanges();
+    selectOption(dialog, 'id_member', id);
+    selectOption(dialog, 'is_captain', 'true');
+    button(dialog, 'Guardar').click();
+    const create = http.expectOne({ url: entryUrl, method: 'POST' });
+    expect(create.request.body).toEqual({ is_captain: true, is_substitute: false });
+    create.flush(true);
+    http.expectOne(assignmentUrl).flush({ team, division_team_roster: [entry] });
+    harness.detectChanges();
+    expect(page.querySelector('tbody')?.textContent).toContain(member.nickname);
+
+    page.querySelector<HTMLTableRowElement>('tbody tr')!.click();
+    harness.detectChanges();
+    button(page, 'Editar').click();
+    http.expectOne(assignmentUrl).flush({ team, division_team_roster: [entry] });
+    harness.detectChanges();
+    expect(dialog.querySelector('#id_member')).toBeNull();
+    selectOption(dialog, 'is_captain', 'false');
+    button(dialog, 'Guardar').click();
+    const update = http.expectOne({ url: entryUrl, method: 'PUT' });
+    expect(update.request.body).toEqual({ is_captain: false });
+    update.flush(true);
+    http.expectOne(assignmentUrl).flush({ team, division_team_roster: [{ ...entry, is_captain: false }] });
+    harness.detectChanges();
+
+    button(page, 'Eliminar').click();
+    harness.detectChanges();
+    http.expectNone({ url: entryUrl, method: 'DELETE' });
+    button(page, 'Confirmar eliminación').click();
+    http.expectOne({ url: entryUrl, method: 'DELETE' }).flush(true);
+    http.expectOne(assignmentUrl).flush({ team, division_team_roster: [] });
+    harness.detectChanges();
+    expect(page.textContent).toContain('No hay registros');
+  });
+
   it('shows a clear error when Team is not on the deployed API', async () => {
     const harness = await RouterTestingHarness.create('/teams');
     http.expectOne(teamUrl).flush(null, { status: 404, statusText: 'Not Found' });
@@ -161,6 +298,12 @@ describe('Admin sections', () => {
     expect(button(page, 'Nuevo registro').disabled).toBe(true);
   });
 });
+
+function selectOption(container: HTMLElement, key: string, value: string): void {
+  const select = container.querySelector<HTMLSelectElement>(`#${key}`)!;
+  select.value = value;
+  select.dispatchEvent(new Event('change'));
+}
 
 function button(page: HTMLElement, text: string): HTMLButtonElement {
   const match = Array.from(page.querySelectorAll('button'))

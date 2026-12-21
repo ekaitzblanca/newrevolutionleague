@@ -35,8 +35,7 @@ public class DivisionTeamService : IDivisionTeamService
       .Include(division => division.division_teams)
         .ThenInclude(divisionTeam => divisionTeam.coach_member)
       .Include(division => division.division_teams)
-        .ThenInclude(divisionTeam => divisionTeam.division_team_roster!
-          .Where(rosterEntry => rosterEntry.left_on == null))
+        .ThenInclude(divisionTeam => divisionTeam.division_team_roster!)
           .ThenInclude(rosterEntry => rosterEntry.member)
       .FirstOrDefaultAsync(division => division.id_division == id_division);
 
@@ -53,7 +52,7 @@ public class DivisionTeamService : IDivisionTeamService
       .Include(entry => entry.team)
       .Include(entry => entry.manager_member)
       .Include(entry => entry.coach_member)
-      .Include(entry => entry.division_team_roster!.Where(rosterEntry => rosterEntry.left_on == null))
+      .Include(entry => entry.division_team_roster!)
         .ThenInclude(rosterEntry => rosterEntry.member)
       .SingleOrDefaultAsync(entry => entry.id_division == id_division && entry.id_team == id_team);
 

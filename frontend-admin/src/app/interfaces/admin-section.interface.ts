@@ -1,20 +1,29 @@
+export interface AdminOption {
+  id: string;
+  label: string;
+}
+
 export interface AdminField {
   key: string;
   label: string;
   required?: boolean;
-  kind?: 'integer';
+  kind?: 'integer' | 'boolean';
+  options?: readonly AdminOption[];
+  createOnly?: boolean;
 }
 
 export interface AdminSection {
   path: string;
   title: string;
-  endpoint: '/Member' | '/Team' | '/Season' | `/Division/${string}`;
+  endpoint: '/Member' | '/Team' | '/Season' | `/Division/${string}` | `/DivisionTeam/${string}` | `/DivisionTeamRoster/${string}/${string}`;
   idKey: 'id_member' | 'id_team' | 'id_season' | 'id_division';
+  kind?: 'division-team';
+  rosterSource?: `/DivisionTeam/${string}/${string}`;
   fields: readonly AdminField[];
   deleteWarning?: string;
 }
 
-export type AdminValues = Record<string, string | number | null>;
+export type AdminValues = Record<string, string | number | boolean | null>;
 
 export interface AdminRow {
   id: string;
@@ -32,10 +41,10 @@ export const SEASONS_SECTION = {
   deleteWarning: 'También se eliminarán sus divisiones y los datos que dependan de ellas en cascada.',
 } satisfies AdminSection;
 
-export function divisionSection(id: string, seasonNumber: string | number): AdminSection {
+export function divisionSection(id: string, seasonNumber?: number): AdminSection {
   return {
     path: `seasons/${id}`,
-    title: `Divisiones de la temporada ${seasonNumber}`,
+    title: seasonNumber === undefined ? 'Divisiones' : `Divisiones de la temporada ${seasonNumber}`,
     endpoint: `/Division/${id}`,
     idKey: 'id_division',
     fields: numberFields,
@@ -43,29 +52,71 @@ export function divisionSection(id: string, seasonNumber: string | number): Admi
   };
 }
 
-export const ADMIN_SECTIONS: readonly AdminSection[] = [
-  {
-    path: 'members',
-    title: 'Miembros',
-    endpoint: '/Member',
+export function divisionTeamSection(
+  seasonId: string, divisionId: string, divisionNumber: number,
+  teams: readonly AdminOption[], members: readonly AdminOption[],
+): AdminSection {
+  return {
+    path: `seasons/${seasonId}/divisions/${divisionId}/teams`,
+    title: `Equipos de la división ${divisionNumber}`,
+    endpoint: `/DivisionTeam/${divisionId}`,
+    idKey: 'id_team',
+    kind: 'division-team',
+    fields: [
+      { key: 'id_team', label: 'Equipo', required: true, options: teams, createOnly: true },
+      { key: 'manager', label: 'Mánager', required: true, options: members },
+      { key: 'coach', label: 'Entrenador', options: members },
+    ],
+    deleteWarning: 'Se quitará la inscripción de esta división, no el equipo. También se pueden eliminar datos asociados.',
+  };
+}
+
+export function divisionRosterSection(
+  seasonId: string, divisionId: string, teamId: string, teamName: string, members: readonly AdminOption[],
+): AdminSection {
+  const roles = [{ id: 'false', label: 'No' }, { id: 'true', label: 'Sí' }];
+  return {
+    path: `seasons/${seasonId}/divisions/${divisionId}/teams/${teamId}/roster`,
+    title: `Plantilla de ${teamName}`,
+    endpoint: `/DivisionTeamRoster/${divisionId}/${teamId}`,
+    rosterSource: `/DivisionTeam/${divisionId}/${teamId}`,
     idKey: 'id_member',
     fields: [
-      { key: 'nickname', label: 'Apodo', required: true },
-      { key: 'discord', label: 'Discord', required: true },
-      { key: 'platform', label: 'Plataforma' },
-      { key: 'platform_id', label: 'ID de plataforma' },
+      { key: 'id_member', label: 'Miembro', required: true, options: members, createOnly: true },
+      { key: 'is_captain', label: 'Capitán', kind: 'boolean', options: roles },
+      { key: 'is_substitute', label: 'Suplente', kind: 'boolean', options: roles },
     ],
-  },
-  {
-    path: 'teams',
-    title: 'Equipos',
-    endpoint: '/Team',
-    idKey: 'id_team',
-    fields: [
-      { key: 'name', label: 'Nombre', required: true },
-      { key: 'tag', label: 'Etiqueta', required: true },
-      { key: 'logo', label: 'URL del logo' },
-    ],
-  },
+    deleteWarning: 'Se quitará al miembro de la plantilla, sin borrar su ficha ni sus resultados.',
+  };
+}
+
+export const MEMBERS_SECTION: AdminSection = {
+  path: 'members',
+  title: 'Miembros',
+  endpoint: '/Member',
+  idKey: 'id_member',
+  fields: [
+    { key: 'nickname', label: 'Apodo', required: true },
+    { key: 'discord', label: 'Discord', required: true },
+    { key: 'platform', label: 'Plataforma' },
+    { key: 'platform_id', label: 'ID de plataforma' },
+  ],
+};
+
+export const TEAMS_SECTION: AdminSection = {
+  path: 'teams',
+  title: 'Equipos',
+  endpoint: '/Team',
+  idKey: 'id_team',
+  fields: [
+    { key: 'name', label: 'Nombre', required: true },
+    { key: 'tag', label: 'Etiqueta', required: true },
+    { key: 'logo', label: 'URL del logo' },
+  ],
+};
+
+export const ADMIN_SECTIONS: readonly AdminSection[] = [
+  MEMBERS_SECTION,
+  TEAMS_SECTION,
   SEASONS_SECTION,
 ];

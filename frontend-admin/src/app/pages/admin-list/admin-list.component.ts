@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormRecord, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
-import { AdminRow, AdminSection, AdminValues } from '../../interfaces/admin-section.interface';
+import { AdminField, AdminRow, AdminSection, AdminValues } from '../../interfaces/admin-section.interface';
 import { AdminApiService, isAdminInteger } from '../../services/admin-api.service';
 
 @Component({
@@ -34,6 +34,7 @@ export class AdminListComponent implements OnInit {
   protected readonly actionsLocked = computed(() =>
     this.loading() || this.busy() || !!this.editor() || !!this.pendingDelete(),
   );
+  protected readonly editorFields = computed(() => this.section().fields.filter(field => !this.editor()?.row || !field.createOnly));
 
   constructor() {
     afterRenderEffect({
@@ -75,6 +76,25 @@ export class AdminListComponent implements OnInit {
     if (!this.actionsLocked()) this.selectedId.set(row.id);
   }
 
+  protected displayValue(row: AdminRow, field: AdminField): string | number {
+    const value = row.values[field.key];
+    if (typeof value === 'boolean') return value ? 'Sí' : 'No';
+    return field.options?.find(option => option.id === value)?.label ?? (value === '' ? '—' : (value ?? '—'));
+  }
+
+  protected optionsFor(field: AdminField, row: AdminRow | null) {
+    const options = field.options;
+    if (!options) return undefined;
+    if (field.createOnly) {
+      const registeredIds = new Set(this.rows()?.map(record => record.id.toLowerCase()));
+      return options.filter(option => !registeredIds.has(option.id.toLowerCase()));
+    }
+    const assigned = row?.values[field.key];
+    return typeof assigned === 'string' && !options.some(option => option.id === assigned)
+      ? [{ id: assigned, label: assigned }, ...options]
+      : options;
+  }
+
   protected create(trigger: HTMLButtonElement): void {
     this.resetMessages();
     this.editorTrigger = trigger;
@@ -113,9 +133,9 @@ export class AdminListComponent implements OnInit {
     }
 
     const values: AdminValues = {};
-    for (const field of this.section().fields) {
+    for (const field of this.editorFields()) {
       const text = editor.form.controls[field.key].value.trim();
-      const value = field.kind === 'integer' ? Number(text) : text;
+      const value = field.kind === 'integer' ? Number(text) : field.kind === 'boolean' ? text === 'true' : text;
       if (editor.row && value === (editor.row.values[field.key] ?? '')) continue;
       values[field.key] = editor.row === null && !text ? null : value;
     }
@@ -165,7 +185,8 @@ export class AdminListComponent implements OnInit {
   private openEditor(row: AdminRow | null): void {
     const form = new FormRecord<FormControl<string>>({});
     for (const field of this.section().fields) {
-      form.addControl(field.key, new FormControl(String(row?.values[field.key] ?? ''), {
+      if (row && field.createOnly) continue;
+      form.addControl(field.key, new FormControl(String(row?.values[field.key] ?? (field.kind === 'boolean' ? false : '')), {
         nonNullable: true,
         validators: field.kind === 'integer'
           ? control => /^-?\d+$/.test(control.value.trim()) && isAdminInteger(Number(control.value)) ? null : { integer: true }

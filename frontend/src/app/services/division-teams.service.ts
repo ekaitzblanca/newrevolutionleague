@@ -53,12 +53,7 @@ function parseRosterMember(value: unknown): DivisionRosterMember {
   const member = record(entry['member']);
   const isCaptain = entry['is_captain'];
   const isSubstitute = entry['is_substitute'];
-  const leftOn = entry['left_on'];
-  if (
-    typeof isCaptain !== 'boolean' ||
-    typeof isSubstitute !== 'boolean' ||
-    (leftOn !== null && typeof leftOn !== 'string')
-  ) {
+  if (typeof isCaptain !== 'boolean' || typeof isSubstitute !== 'boolean') {
     throw invalidResponse();
   }
 
@@ -67,7 +62,6 @@ function parseRosterMember(value: unknown): DivisionRosterMember {
     nickname: text(member['nickname']),
     isCaptain,
     isSubstitute,
-    hasLeft: leftOn !== null,
   };
 }
 

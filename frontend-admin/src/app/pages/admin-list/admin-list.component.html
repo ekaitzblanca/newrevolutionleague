@@ -29,7 +29,7 @@
       @if (busy()) { <p role="status">Guardando…</p> }
       @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
       <fieldset [disabled]="busy()">
-        @for (field of section().fields; track field.key) {
+        @for (field of editorFields(); track field.key) {
           @let control = current.form.controls[field.key];
           <label [for]="field.key">
             {{ field.label }}
@@ -37,10 +37,26 @@
               <span class="required-marker" aria-hidden="true">*</span>
             }
           </label>
-          <input [id]="field.key" [formControlName]="field.key" [attr.inputmode]="field.kind === 'integer' ? 'numeric' : null"
-            [attr.aria-required]="field.required || null"
-            [attr.aria-invalid]="control.touched && control.invalid ? 'true' : null"
-            [attr.aria-describedby]="control.touched && control.invalid ? field.key + '-error' : null" />
+          @if (optionsFor(field, current.row); as options) {
+            <select [id]="field.key" [formControlName]="field.key" [attr.aria-required]="field.required || null"
+              [attr.aria-invalid]="control.touched && control.invalid ? 'true' : null"
+              [attr.aria-describedby]="control.touched && control.invalid ? field.key + '-error' : null">
+              @if (field.kind !== 'boolean' && (field.required || !current.row?.values?.[field.key])) {
+                <option value="" [disabled]="!!field.required">{{ field.required ? 'Selecciona una opción' : 'Sin entrenador' }}</option>
+              }
+              @for (option of options; track option.id) {
+                <option [value]="option.id">{{ option.label }}</option>
+              }
+            </select>
+            @if (options.length === 0 && field.required) {
+              <span>No hay opciones disponibles.</span>
+            }
+          } @else {
+            <input [id]="field.key" [formControlName]="field.key" [attr.inputmode]="field.kind === 'integer' ? 'numeric' : null"
+              [attr.aria-required]="field.required || null"
+              [attr.aria-invalid]="control.touched && control.invalid ? 'true' : null"
+              [attr.aria-describedby]="control.touched && control.invalid ? field.key + '-error' : null" />
+          }
           @if (control.touched && control.invalid) {
             <span class="error" [id]="field.key + '-error'">{{ field.kind === 'integer' ? 'Introduce un número entero válido.' : 'Introduce un valor.' }}</span>
           }
@@ -57,7 +73,13 @@
 @if (pendingDelete(); as row) {
   <section class="panel" aria-labelledby="delete-heading">
     <h2 id="delete-heading">Confirmar eliminación</h2>
-    <p>Se eliminará <strong>{{ row.values[section().fields[0].key] }}</strong> de la base de datos.</p>
+    @if (section().rosterSource) {
+      <p>Se quitará a <strong>{{ displayValue(row, section().fields[0]) }}</strong> de la plantilla.</p>
+    } @else if (section().kind === 'division-team') {
+      <p>Se quitará a <strong>{{ displayValue(row, section().fields[0]) }}</strong> de la división.</p>
+    } @else {
+      <p>Se eliminará <strong>{{ displayValue(row, section().fields[0]) }}</strong> de la base de datos.</p>
+    }
     @if (section().deleteWarning; as warning) { <p>{{ warning }}</p> }
     <div class="actions">
       <button type="button" class="danger" [disabled]="busy()" (click)="delete()">Confirmar eliminación</button>
@@ -76,6 +98,8 @@
           <tr>
             @for (field of section().fields; track field.key) { <th scope="col">{{ field.label }}</th> }
             @if (section().idKey === 'id_season') { <th scope="col">Divisiones</th> }
+            @if (section().idKey === 'id_division') { <th scope="col">Equipos</th> }
+            @if (section().kind === 'division-team') { <th scope="col">Plantilla</th> }
           </tr>
         </thead>
         <tbody>
@@ -86,15 +110,27 @@
                   @if (first) {
                     <input class="row-selector" type="radio" name="selected-record"
                       [checked]="selectedId() === row.id" [disabled]="actionsLocked()"
-                      [attr.aria-label]="'Seleccionar ' + row.values[field.key]" (change)="select(row)" />
+                      [attr.aria-label]="'Seleccionar ' + displayValue(row, field)" (change)="select(row)" />
                   }
-                  {{ row.values[field.key] === '' ? '—' : (row.values[field.key] ?? '—') }}
+                  {{ displayValue(row, field) }}
                 </td>
               }
               @if (section().idKey === 'id_season') {
                 <td>
                   <a [routerLink]="['/seasons', row.id]" (click)="$event.stopPropagation()"
                     [attr.aria-label]="'Ver divisiones de la temporada ' + row.values['number']">Ver divisiones</a>
+                </td>
+              }
+              @if (section().idKey === 'id_division') {
+                <td>
+                  <a [routerLink]="['/' + section().path, 'divisions', row.id, 'teams']" (click)="$event.stopPropagation()"
+                    [attr.aria-label]="'Ver equipos de la división ' + row.values['number']">Ver equipos</a>
+                </td>
+              }
+              @if (section().kind === 'division-team') {
+                <td>
+                  <a [routerLink]="['/' + section().path, row.id, 'roster']" (click)="$event.stopPropagation()"
+                    [attr.aria-label]="'Ver plantilla de ' + displayValue(row, section().fields[0])">Ver plantilla</a>
                 </td>
               }
             </tr>

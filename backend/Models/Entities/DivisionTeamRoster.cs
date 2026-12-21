@@ -14,12 +14,6 @@ public class DivisionTeamRoster
   [Column("id_member")]
   public Guid id_member { get; set; }
 
-  [Column("joined_on")]
-  public DateOnly joined_on { get; set; }
-
-  [Column("left_on")]
-  public DateOnly? left_on { get; set; }
-
   [Column("is_captain")]
   public bool is_captain { get; set; }
 

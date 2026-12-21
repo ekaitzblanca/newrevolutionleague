@@ -13,5 +13,4 @@ export interface DivisionRosterMember {
   nickname: string;
   isCaptain: boolean;
   isSubstitute: boolean;
-  hasLeft: boolean;
 }

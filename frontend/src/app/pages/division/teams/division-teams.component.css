@@ -259,8 +259,7 @@
   margin-top: 0.75rem;
 }
 
-.team-tag,
-.roster-role {
+.team-tag {
   font-size: 0.8rem;
 }
 
@@ -284,13 +283,6 @@
 
 .roster-group[data-group='substitutes'] {
   --team-box-accent: var(--team-blue);
-}
-
-.roster-group[data-group='formerPlayers'] {
-  --team-box-accent: var(--division-muted);
-
-  flex-basis: 100%;
-  border-color: rgb(255 255 255 / 22%);
 }
 
 .roster-group h4 {
@@ -339,15 +331,6 @@
 
 .team-roster li + li {
   border-block-start: 1px solid rgb(255 255 255 / 12%);
-}
-
-.roster-role {
-  display: inline-block;
-  padding: 0.15rem 0.45rem;
-  border: 1px solid color-mix(in srgb, var(--team-box-accent) 36%, transparent);
-  border-radius: 1rem;
-  background: color-mix(in srgb, var(--team-box-accent) 10%, transparent);
-  color: var(--team-box-accent);
 }
 
 .roster-name {

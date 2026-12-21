@@ -4,6 +4,16 @@ import { ADMIN_SECTIONS } from './interfaces/admin-section.interface';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'members' },
   {
+    path: 'seasons/:seasonId/divisions/:divisionId/teams/:teamId/roster',
+    title: 'Plantilla del equipo | NRL Admin',
+    loadComponent: () => import('./pages/division-roster/division-roster.component').then(m => m.DivisionRosterComponent),
+  },
+  {
+    path: 'seasons/:seasonId/divisions/:divisionId/teams',
+    title: 'Equipos de la división | NRL Admin',
+    loadComponent: () => import('./pages/division-teams/division-teams.component').then(m => m.DivisionTeamsComponent),
+  },
+  {
     path: 'seasons/:seasonId',
     title: 'Divisiones | NRL Admin',
     loadComponent: () => import('./pages/season-divisions/season-divisions.component').then(m => m.SeasonDivisionsComponent),

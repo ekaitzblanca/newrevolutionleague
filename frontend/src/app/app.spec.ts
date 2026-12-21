@@ -305,18 +305,11 @@ describe('App', () => {
           coach: null,
           division_team_roster: [{
             member: { id_member: 'player-1', nickname: 'Player' },
-            left_on: null,
             is_captain: true,
             is_substitute: false,
-           }, {
+          }, {
             member: { id_member: 'player-2', nickname: 'Reserve' },
-            left_on: null,
             is_captain: false,
-            is_substitute: true,
-           }, {
-            member: { id_member: 'player-3', nickname: 'Alumni' },
-            left_on: '2026-12-15',
-            is_captain: true,
             is_substitute: true,
           }],
         },
@@ -329,17 +322,14 @@ describe('App', () => {
     expect(teams?.querySelectorAll('dd')).toHaveLength(1);
     const groups = Array.from(teams?.querySelectorAll('.roster-group') ?? []);
     expect(groups.map(group => group.querySelector('h4 span:not([aria-hidden])')?.textContent)).toEqual([
-      'Titulares', 'Suplentes', 'Exjugadores',
+      'Titulares', 'Suplentes',
     ]);
     expect(groups.map(group => group.querySelector('.roster-name')?.textContent)).toEqual([
-      'Player', 'Reserve', 'Alumni',
+      'Player', 'Reserve',
     ]);
     expect(Array.from(teams?.querySelectorAll('.roster-captain') ?? [], badge =>
       badge.textContent,
     )).toEqual(['Capitán']);
-    expect(groups.map(group => group.querySelector('.roster-role')?.textContent)).toEqual([
-      undefined, undefined, 'Exjugador',
-    ]);
     expect(teams?.textContent).not.toContain('not-for-display');
   });
 

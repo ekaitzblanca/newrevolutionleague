@@ -1,0 +1,12 @@
+<p><a [routerLink]="['/seasons', seasonId(), 'divisions', divisionId(), 'teams']">Volver a equipos</a></p>
+@let current = state();
+@switch (current.status) {
+  @case ('loading') { <p role="status">Cargando equipo y miembros…</p> }
+  @case ('invalid') { <p role="alert">El identificador de la temporada, división o equipo no es válido.</p> }
+  @case ('error') { <p role="alert">No se pudo cargar la división, el equipo o los miembros disponibles.</p> }
+  @case ('loaded') {
+    @for (section of [current.section]; track section.path) {
+      <app-admin-list [section]="section" />
+    }
+  }
+}

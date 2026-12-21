@@ -64,25 +64,20 @@
                     @for (group of team.rosterGroups; track group.key) {
                       <div class="roster-group" [attr.data-group]="group.key">
                         <h4>
-                          @if (group.key !== 'formerPlayers') {
-                            <svg aria-hidden="true" viewBox="0 0 24 24">
-                              <circle cx="12" cy="6" r="3" />
-                              <circle cx="4.5" cy="10" r="2" />
-                              <circle cx="19.5" cy="10" r="2" />
-                              <path d="M7 21v-3a5 5 0 0 1 10 0v3M2 20v-2a3 3 0 0 1 3-3m17 5v-2a3 3 0 0 0-3-3" />
-                            </svg>
-                          }
+                          <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <circle cx="12" cy="6" r="3" />
+                            <circle cx="4.5" cy="10" r="2" />
+                            <circle cx="19.5" cy="10" r="2" />
+                            <path d="M7 21v-3a5 5 0 0 1 10 0v3M2 20v-2a3 3 0 0 1 3-3m17 5v-2a3 3 0 0 0-3-3" />
+                          </svg>
                           <span>{{ copy()[group.key] }}</span>
                         </h4>
                         <ul class="team-roster">
                           @for (member of group.members; track member.id) {
                             <li>
                               <span class="roster-name">{{ member.nickname }}</span>
-                              @if (member.isCaptain && !member.hasLeft) {
+                              @if (member.isCaptain) {
                                 <span class="roster-captain">{{ copy().captain }}</span>
-                              }
-                              @if (group.key === 'formerPlayers') {
-                                <span class="roster-role">{{ copy().former }}</span>
                               }
                             </li>
                           }

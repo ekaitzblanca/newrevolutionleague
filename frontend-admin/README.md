@@ -12,6 +12,8 @@ npm start
 
 Open [localhost:4201](http://localhost:4201). Angular calls the deployed HTTPS API on Render directly, using the URL in [environment.ts](./src/app/environments/environment.ts). No local backend or proxy is needed. **Writes change the deployed database.** Running the panel on loopback does not secure the API itself; the panel does not add authentication to the server.
 
-The deployed backend allows `http://localhost:4201` via CORS across the API for GET, POST, PUT, and DELETE. In **Temporadas**, select **Ver divisiones** to manage that season's divisions.
+The deployed backend allows `http://localhost:4201` via CORS across the API for GET, POST, PUT, and DELETE. In **Temporadas**, open **Ver divisiones** and then **Ver equipos** to manage a division's team assignments. Select an existing team, a manager, and optionally a coach. Editing can change the manager and coach, but the API does not support clearing a coach already assigned. Removing an assignment does not delete the team from the team catalog.
 
 Run `npm run build` and `npm test -- --watch=false` to validate the workspace. The tests mock HTTP and do not change the deployed database.
+
+From a division's team list, open **Ver plantilla** to add or remove current members and set their captain or substitute roles. Removing a roster entry does not delete the member or match results. This requires a backend deployment with the `DivisionTeamRoster` write endpoints.

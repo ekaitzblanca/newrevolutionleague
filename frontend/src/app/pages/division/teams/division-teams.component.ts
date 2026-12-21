@@ -46,9 +46,8 @@ export class DivisionTeamsComponent {
     return state.teams.map(team => ({
       ...team,
       rosterGroups: ([
-        { key: 'starters', members: team.roster.filter(member => !member.hasLeft && !member.isSubstitute) },
-        { key: 'substitutes', members: team.roster.filter(member => !member.hasLeft && member.isSubstitute) },
-        { key: 'formerPlayers', members: team.roster.filter(member => member.hasLeft) },
+        { key: 'starters', members: team.roster.filter(member => !member.isSubstitute) },
+        { key: 'substitutes', members: team.roster.filter(member => member.isSubstitute) },
       ] as const).filter(group => group.members.length),
     }));
   });
@@ -64,10 +63,8 @@ export class DivisionTeamsComponent {
     roster: 'Plantilla',
     starters: 'Titulares',
     substitutes: 'Suplentes',
-    formerPlayers: 'Exjugadores',
     emptyRoster: 'Todavía no hay jugadores en la plantilla.',
     captain: 'Capitán',
-    former: 'Exjugador',
   } : {
     loading: 'Loading teams...',
     notFound: 'This division was not found in the selected season.',
@@ -79,9 +76,7 @@ export class DivisionTeamsComponent {
     roster: 'Roster',
     starters: 'Starters',
     substitutes: 'Substitutes',
-    formerPlayers: 'Former players',
     emptyRoster: 'There are no players on this roster yet.',
     captain: 'Captain',
-    former: 'Former player',
   });
 }
