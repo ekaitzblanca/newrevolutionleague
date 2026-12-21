@@ -44,6 +44,7 @@ builder.Services.AddScoped<IDivisionService, DivisionService>();
 builder.Services.AddScoped<IDivisionTeamService, DivisionTeamService>();
 builder.Services.AddScoped<IDivisionTeamRosterService, DivisionTeamRosterService>();
 builder.Services.AddScoped<IScheduleService, ScheduleService>();
+builder.Services.AddScoped<IMatchdayService, MatchdayService>();
 builder.Services.AddScoped<IStandingsService, StandingsService>();
 
 var app = builder.Build();

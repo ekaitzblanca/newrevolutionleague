@@ -7,7 +7,7 @@ export interface AdminField {
   key: string;
   label: string;
   required?: boolean;
-  kind?: 'integer' | 'boolean';
+  kind?: 'integer' | 'boolean' | 'date';
   options?: readonly AdminOption[];
   createOnly?: boolean;
 }
@@ -15,8 +15,8 @@ export interface AdminField {
 export interface AdminSection {
   path: string;
   title: string;
-  endpoint: '/Member' | '/Team' | '/Season' | `/Division/${string}` | `/DivisionTeam/${string}` | `/DivisionTeamRoster/${string}/${string}`;
-  idKey: 'id_member' | 'id_team' | 'id_season' | 'id_division';
+  endpoint: '/Member' | '/Team' | '/Season' | `/Division/${string}` | `/DivisionTeam/${string}` | `/DivisionTeamRoster/${string}/${string}` | `/Matchday/${string}`;
+  idKey: 'id_member' | 'id_team' | 'id_season' | 'id_division' | 'id_matchday';
   kind?: 'division-team';
   rosterSource?: `/DivisionTeam/${string}/${string}`;
   fields: readonly AdminField[];
@@ -49,6 +49,21 @@ export function divisionSection(id: string, seasonNumber?: number): AdminSection
     idKey: 'id_division',
     fields: numberFields,
     deleteWarning: 'También se pueden eliminar los datos asociados en cascada.',
+  };
+}
+
+export function matchdaySection(seasonId: string, divisionId: string, divisionNumber: number): AdminSection {
+  return {
+    path: `seasons/${seasonId}/divisions/${divisionId}/matchdays`,
+    title: `Jornadas de la división ${divisionNumber}`,
+    endpoint: `/Matchday/${divisionId}`,
+    idKey: 'id_matchday',
+    fields: [
+      ...numberFields,
+      { key: 'start_date', label: 'Fecha de inicio', required: true, kind: 'date' },
+      { key: 'finish_date', label: 'Fecha de fin', required: true, kind: 'date' },
+    ],
+    deleteWarning: 'También se eliminarán los partidos de esta jornada y sus resultados.',
   };
 }
 

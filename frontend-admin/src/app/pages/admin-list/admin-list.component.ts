@@ -5,7 +5,7 @@ import { FormControl, FormRecord, ReactiveFormsModule, Validators } from '@angul
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AdminField, AdminRow, AdminSection, AdminValues } from '../../interfaces/admin-section.interface';
-import { AdminApiService, isAdminInteger } from '../../services/admin-api.service';
+import { AdminApiService, isAdminDate, isAdminInteger } from '../../services/admin-api.service';
 
 @Component({
   selector: 'app-admin-list',
@@ -236,8 +236,17 @@ export class AdminListComponent implements OnInit {
         nonNullable: true,
         validators: field.kind === 'integer'
           ? control => /^-?\d+$/.test(control.value.trim()) && isAdminInteger(Number(control.value)) ? null : { integer: true }
+          : field.kind === 'date' ? control => isAdminDate(control.value) ? null : { date: true }
           : field.required ? [Validators.required, Validators.pattern(/\S/)] : null,
       }));
+    }
+    if (this.section().idKey === 'id_matchday') {
+      form.addValidators(() => {
+        const start = form.controls['start_date'].value;
+        const finish = form.controls['finish_date'].value;
+        return isAdminDate(start) && isAdminDate(finish) && finish < start ? { dateRange: true } : null;
+      });
+      form.updateValueAndValidity();
     }
     this.editor.set({ row, form });
   }

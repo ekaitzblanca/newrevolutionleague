@@ -178,6 +178,81 @@ describe('Admin sections', () => {
     expect(Array.from(page.querySelectorAll('tbody td:first-child'), cell => cell.textContent.trim())).toEqual(['2', '10']);
   });
 
+  it('manages matchdays from the division using ISO dates and warns before deletion', async () => {
+    const divisionId = '11111111-1111-1111-1111-111111111111';
+    const matchdayId = '22222222-2222-2222-2222-222222222222';
+    const division = { id_division: divisionId, number: 2 };
+    const divisionsUrl = `${environment.apiUrl}/Division/${id}`;
+    const matchdaysUrl = `${environment.apiUrl}/Matchday/${divisionId}`;
+    const itemUrl = `${matchdaysUrl}/${matchdayId}`;
+    const harness = await RouterTestingHarness.create(`/seasons/${id}`);
+    http.expectOne(`${environment.apiUrl}/Season/${id}`).flush({ id_season: id, number: 6 });
+    harness.detectChanges();
+    http.expectOne(divisionsUrl).flush([division]);
+    harness.detectChanges();
+    const link = harness.routeNativeElement!.querySelector<HTMLAnchorElement>('a[aria-label^="Ver jornadas"]')!;
+    const path = `/seasons/${id}/divisions/${divisionId}/matchdays`;
+    expect(link.getAttribute('href')).toBe(path);
+
+    await harness.navigateByUrl(path);
+    harness.detectChanges();
+    http.expectOne(`${divisionsUrl}/${divisionId}`).flush(division);
+    harness.detectChanges();
+    http.expectOne(matchdaysUrl).flush([]);
+    harness.detectChanges();
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('h1')?.textContent).toContain('Jornadas de la división 2');
+    const dialog = mockDialog(page);
+    button(page, 'Nuevo registro').click();
+    harness.detectChanges();
+    const inputValue = (key: string, value: string) => {
+      const input = dialog.querySelector<HTMLInputElement>(`#${key}`)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    };
+    inputValue('number', '3');
+    inputValue('start_date', '2026-12-21');
+    inputValue('finish_date', '2026-12-20');
+    button(dialog, 'Guardar').click();
+    http.expectNone({ url: matchdaysUrl, method: 'POST' });
+    harness.detectChanges();
+    expect(dialog.querySelector('[role="alert"]')?.textContent).toContain('no puede ser anterior');
+
+    inputValue('finish_date', '2026-12-27');
+    button(dialog, 'Guardar').click();
+    const fields = { number: 3, start_date: '2026-12-21', finish_date: '2026-12-27' };
+    const record = { id_matchday: matchdayId, id_division: divisionId, ...fields };
+    const create = http.expectOne({ url: matchdaysUrl, method: 'POST' });
+    expect(create.request.body).toEqual(fields);
+    create.flush(matchdayId);
+    http.expectOne(matchdaysUrl).flush([record]);
+    harness.detectChanges();
+
+    page.querySelector<HTMLTableRowElement>('tbody tr')!.click();
+    harness.detectChanges();
+    button(page, 'Editar').click();
+    http.expectOne({ url: itemUrl, method: 'GET' }).flush(record);
+    harness.detectChanges();
+    expect(dialog.querySelector<HTMLInputElement>('#start_date')?.value).toBe('2026-12-21');
+    inputValue('finish_date', '2026-12-28');
+    button(dialog, 'Guardar').click();
+    const update = http.expectOne({ url: itemUrl, method: 'PUT' });
+    expect(update.request.body).toEqual({ finish_date: '2026-12-28' });
+    update.flush(matchdayId);
+    http.expectOne(matchdaysUrl).flush([{ ...record, finish_date: '2026-12-28' }]);
+    harness.detectChanges();
+
+    button(page, 'Eliminar').click();
+    harness.detectChanges();
+    expect(page.textContent).toContain('partidos de esta jornada y sus resultados');
+    http.expectNone({ url: itemUrl, method: 'DELETE' });
+    button(page, 'Confirmar eliminación').click();
+    http.expectOne({ url: itemUrl, method: 'DELETE' }).flush(true);
+    http.expectOne(matchdaysUrl).flush([]);
+    harness.detectChanges();
+    expect(page.textContent).toContain('No hay registros');
+  });
+
   it('does not load divisions when the season ID is invalid', async () => {
     const harness = await RouterTestingHarness.create('/seasons/not-a-uuid');
     harness.detectChanges();

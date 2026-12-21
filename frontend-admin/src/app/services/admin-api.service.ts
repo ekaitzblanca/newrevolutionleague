@@ -93,6 +93,7 @@ function parseRow(section: AdminSection, value: unknown): AdminRow {
     const fieldValue = row[field.key];
     if (fieldValue === null && !field.required) values[field.key] = null;
     else if (field.kind === 'integer' && isAdminInteger(fieldValue)) values[field.key] = fieldValue;
+    else if (field.kind === 'date' && isAdminDate(fieldValue)) values[field.key] = fieldValue;
     else if (!field.kind && typeof fieldValue === 'string') values[field.key] = fieldValue;
     else throw invalidResponse();
   }
@@ -119,6 +120,14 @@ export function isAdminId(value: unknown): value is string {
 
 export function isAdminInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= -2147483648 && value <= 2147483647;
+}
+
+export function isAdminDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) {
+    return false;
+  }
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
 function invalidResponse(): Error {

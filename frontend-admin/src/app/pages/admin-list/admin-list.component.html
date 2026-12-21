@@ -52,14 +52,24 @@
               <span>No hay opciones disponibles.</span>
             }
           } @else {
-            <input [id]="field.key" [formControlName]="field.key" [attr.inputmode]="field.kind === 'integer' ? 'numeric' : null"
+            <input [id]="field.key" [formControlName]="field.key" [type]="field.kind === 'date' ? 'date' : 'text'"
+              [attr.inputmode]="field.kind === 'integer' ? 'numeric' : null"
               [attr.aria-required]="field.required || null"
               [attr.aria-invalid]="control.touched && control.invalid ? 'true' : null"
               [attr.aria-describedby]="control.touched && control.invalid ? field.key + '-error' : null" />
           }
           @if (control.touched && control.invalid) {
-            <span class="error" [id]="field.key + '-error'">{{ field.kind === 'integer' ? 'Introduce un número entero válido.' : 'Introduce un valor.' }}</span>
+            <span class="error" [id]="field.key + '-error'">
+              @switch (field.kind) {
+                @case ('integer') { Introduce un número entero válido. }
+                @case ('date') { Introduce una fecha válida. }
+                @default { Introduce un valor. }
+              }
+            </span>
           }
+        }
+        @if (current.form.touched && current.form.hasError('dateRange')) {
+          <p class="error" role="alert">La fecha de fin no puede ser anterior a la de inicio.</p>
         }
         <div class="actions">
           <button type="submit" class="primary">Guardar</button>
@@ -120,7 +130,7 @@
               </th>
             }
             @if (section().idKey === 'id_season') { <th scope="col">Divisiones</th> }
-            @if (section().idKey === 'id_division') { <th scope="col">Equipos</th> }
+            @if (section().idKey === 'id_division') { <th scope="col">Equipos</th><th scope="col">Jornadas</th> }
             @if (section().kind === 'division-team') { <th scope="col">Plantilla</th> }
           </tr>
         </thead>
@@ -147,6 +157,10 @@
                 <td>
                   <a [routerLink]="['/' + section().path, 'divisions', row.id, 'teams']" (click)="$event.stopPropagation()"
                     [attr.aria-label]="'Ver equipos de la división ' + row.values['number']">Ver equipos</a>
+                </td>
+                <td>
+                  <a [routerLink]="['/' + section().path, 'divisions', row.id, 'matchdays']" (click)="$event.stopPropagation()"
+                    [attr.aria-label]="'Ver jornadas de la división ' + row.values['number']">Ver jornadas</a>
                 </td>
               }
               @if (section().kind === 'division-team') {
