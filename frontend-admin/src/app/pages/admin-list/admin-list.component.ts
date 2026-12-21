@@ -29,8 +29,40 @@ export class AdminListComponent implements OnInit {
   protected readonly notice = signal('');
   protected readonly editor = signal<{ row: AdminRow | null; form: FormRecord<FormControl<string>> } | null>(null);
   protected readonly pendingDelete = signal<AdminRow | null>(null);
+  protected readonly filters = signal<Record<string, string | undefined>>({});
+  private readonly sort = signal<{ key: string; direction: 'ascending' | 'descending' } | null>(null);
+  protected readonly visibleRows = computed(() => {
+    const filters = this.filters();
+    const fields = this.section().fields;
+    const active = fields.flatMap(field => {
+      const query = normalizeFilter(filters[field.key] ?? '');
+      return query ? [{ field, query }] : [];
+    });
+    const rows = (this.rows() ?? []).filter(row => active.every(({ field, query }) =>
+      field.kind === 'boolean'
+        ? String(row.values[field.key]) === query
+        : normalizeFilter(String(this.displayValue(row, field))).includes(query),
+    ));
+    const sort = this.sort();
+    const field = fields.find(field => field.key === sort?.key);
+    if (!sort || !field) return rows;
+
+    const direction = sort.direction === 'ascending' ? 1 : -1;
+    return rows.sort((left, right) => {
+      const a = left.values[field.key];
+      const b = right.values[field.key];
+      const aEmpty = a === null || a === '';
+      const bEmpty = b === null || b === '';
+      if (aEmpty || bEmpty) return Number(aEmpty) - Number(bEmpty);
+
+      const order = field.kind === 'integer' || field.kind === 'boolean'
+        ? Number(a) - Number(b)
+        : columnCollator.compare(String(this.displayValue(left, field)), String(this.displayValue(right, field)));
+      return direction * order;
+    });
+  });
   protected readonly selectedId = signal<string | null>(null);
-  protected readonly selectedRow = computed(() => this.rows()?.find(row => row.id === this.selectedId()));
+  protected readonly selectedRow = computed(() => this.visibleRows().find(row => row.id === this.selectedId()));
   protected readonly actionsLocked = computed(() =>
     this.loading() || this.busy() || !!this.editor() || !!this.pendingDelete(),
   );
@@ -74,6 +106,20 @@ export class AdminListComponent implements OnInit {
 
   protected select(row: AdminRow): void {
     if (!this.actionsLocked()) this.selectedId.set(row.id);
+  }
+
+  protected filterColumn(key: string, value: string): void {
+    this.filters.update(filters => ({ ...filters, [key]: value }));
+    if (!this.selectedRow()) this.selectedId.set(null);
+  }
+
+  protected sortDirection(key: string): 'ascending' | 'descending' | null {
+    const sort = this.sort();
+    return sort?.key === key ? sort.direction : null;
+  }
+
+  protected sortColumn(key: string): void {
+    this.sort.set({ key, direction: this.sortDirection(key) === 'ascending' ? 'descending' : 'ascending' });
   }
 
   protected displayValue(row: AdminRow, field: AdminField): string | number {
@@ -209,4 +255,11 @@ export class AdminListComponent implements OnInit {
       : ' La respuesta de la API no confirmó la operación.';
     this.error.set(`${action}.${detail}`);
   }
+
+}
+
+const columnCollator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+
+function normalizeFilter(value: string): string {
+  return value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 }

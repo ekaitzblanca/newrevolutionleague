@@ -3,6 +3,8 @@
 Local Angular workspace for managing members, teams, seasons, and each season's divisions. No deployment pipeline is configured.
 Create and edit forms open in a modal dialog.
 Select a row to enable the table-level edit and delete buttons.
+Use the filters under each data column heading to narrow the current list. Filters can be combined.
+Click a data column heading to sort the filtered rows. Click it again to reverse the order.
 
 ```powershell
 cd frontend-admin

@@ -96,14 +96,36 @@
       <table [attr.aria-label]="section().title">
         <thead>
           <tr>
-            @for (field of section().fields; track field.key) { <th scope="col">{{ field.label }}</th> }
+            @for (field of section().fields; track field.key) {
+              @let direction = sortDirection(field.key);
+              <th scope="col" [attr.aria-label]="field.label" [attr.aria-sort]="direction">
+                <button type="button" class="column-sort" (click)="sortColumn(field.key)"
+                  [attr.aria-label]="'Ordenar por ' + field.label + (direction === 'ascending' ? ' en orden descendente' : ' en orden ascendente')">
+                  {{ field.label }}
+                  <span aria-hidden="true">{{ direction === 'ascending' ? '↑' : direction === 'descending' ? '↓' : '↕' }}</span>
+                </button>
+                @if (field.kind === 'boolean') {
+                  <select #filter class="column-filter" [attr.aria-label]="'Filtrar por ' + field.label"
+                    [value]="filters()[field.key] ?? ''" (change)="filterColumn(field.key, filter.value)">
+                    <option value="">Todos</option>
+                    @for (option of field.options; track option.id) {
+                      <option [value]="option.id">{{ option.label }}</option>
+                    }
+                  </select>
+                } @else {
+                  <input #filter class="column-filter" type="search" placeholder="Filtrar"
+                    [attr.aria-label]="'Filtrar por ' + field.label" [value]="filters()[field.key] ?? ''"
+                    (input)="filterColumn(field.key, filter.value)" />
+                }
+              </th>
+            }
             @if (section().idKey === 'id_season') { <th scope="col">Divisiones</th> }
             @if (section().idKey === 'id_division') { <th scope="col">Equipos</th> }
             @if (section().kind === 'division-team') { <th scope="col">Plantilla</th> }
           </tr>
         </thead>
         <tbody>
-          @for (row of list; track row.id) {
+          @for (row of visibleRows(); track row.id) {
             <tr [class.selected]="selectedId() === row.id" (click)="select(row)">
               @for (field of section().fields; track field.key; let first = $first) {
                 <td>
@@ -138,5 +160,6 @@
         </tbody>
       </table>
     </div>
+    @if (visibleRows().length === 0) { <p role="status">No hay registros que coincidan con los filtros.</p> }
   }
 }

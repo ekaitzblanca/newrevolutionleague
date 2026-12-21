@@ -105,6 +105,34 @@ describe('Admin sections', () => {
     expect(button(page, 'Eliminar').disabled).toBe(true);
   });
 
+  it('sorts team names in both directions without clearing filters or selection', async () => {
+    const harness = await RouterTestingHarness.create('/teams');
+    http.expectOne(teamUrl).flush([
+      { id_team: id, name: 'zeta', tag: 'NRL', logo: null },
+      { id_team: '11111111-1111-1111-1111-111111111111', name: 'Águila', tag: 'NRL', logo: null },
+      { id_team: '22222222-2222-2222-2222-222222222222', name: 'Beta', tag: 'OTH', logo: null },
+    ]);
+    harness.detectChanges();
+    const page = harness.routeNativeElement!;
+    const filter = page.querySelector<HTMLInputElement>('[aria-label="Filtrar por Etiqueta"]')!;
+    filter.value = 'NRL';
+    filter.dispatchEvent(new Event('input'));
+    harness.detectChanges();
+    page.querySelector<HTMLTableRowElement>('tbody tr')!.click();
+    harness.detectChanges();
+
+    const names = () => Array.from(page.querySelectorAll('tbody td:first-child'), cell => cell.textContent.trim());
+    button(page, 'Ordenar por Nombre en orden ascendente').click();
+    harness.detectChanges();
+    expect(names()).toEqual(['Águila', 'zeta']);
+    expect(page.querySelector('th[aria-sort="ascending"]')?.getAttribute('aria-label')).toBe('Nombre');
+    expect(page.querySelector('tbody .selected td')?.textContent.trim()).toBe('zeta');
+
+    button(page, 'Ordenar por Nombre en orden descendente').click();
+    harness.detectChanges();
+    expect(names()).toEqual(['zeta', 'Águila']);
+  });
+
   it('opens a season and creates a division there with an integer payload', async () => {
     const seasonUrl = `${environment.apiUrl}/Season`;
     const divisionUrl = `${environment.apiUrl}/Division/${id}`;
@@ -140,9 +168,14 @@ describe('Admin sections', () => {
     const create = http.expectOne({ url: divisionUrl, method: 'POST' });
     expect(create.request.body).toEqual({ number: 2 });
     create.flush(id);
-    http.expectOne({ url: divisionUrl, method: 'GET' }).flush([{ id_division: id, number: 2 }]);
+    http.expectOne({ url: divisionUrl, method: 'GET' }).flush([
+      { id_division: '11111111-1111-1111-1111-111111111111', number: 10 },
+      { id_division: id, number: 2 },
+    ]);
     harness.detectChanges();
-    expect(page.querySelector('tbody td')?.textContent.trim()).toBe('2');
+    button(page, 'Ordenar por Número en orden ascendente').click();
+    harness.detectChanges();
+    expect(Array.from(page.querySelectorAll('tbody td:first-child'), cell => cell.textContent.trim())).toEqual(['2', '10']);
   });
 
   it('does not load divisions when the season ID is invalid', async () => {
@@ -265,6 +298,24 @@ describe('Admin sections', () => {
     harness.detectChanges();
     expect(page.querySelector('tbody')?.textContent).toContain(member.nickname);
 
+    const memberFilter = page.querySelector<HTMLInputElement>('input[aria-label="Filtrar por Miembro"]')!;
+    memberFilter.value = '  LÓCAL  ';
+    memberFilter.dispatchEvent(new Event('input'));
+    harness.detectChanges();
+    expect(page.querySelector('tbody')?.textContent).toContain(member.nickname);
+    page.querySelector<HTMLTableRowElement>('tbody tr')!.click();
+    const captainFilter = page.querySelector<HTMLSelectElement>('select[aria-label="Filtrar por Capitán"]')!;
+    captainFilter.value = 'false';
+    captainFilter.dispatchEvent(new Event('change'));
+    harness.detectChanges();
+    expect(page.querySelector('tbody tr')).toBeNull();
+    expect(page.textContent).toContain('No hay registros que coincidan con los filtros');
+    expect(button(page, 'Eliminar').disabled).toBe(true);
+
+    captainFilter.value = '';
+    captainFilter.dispatchEvent(new Event('change'));
+    harness.detectChanges();
+    expect(button(page, 'Editar').disabled).toBe(true);
     page.querySelector<HTMLTableRowElement>('tbody tr')!.click();
     harness.detectChanges();
     button(page, 'Editar').click();
