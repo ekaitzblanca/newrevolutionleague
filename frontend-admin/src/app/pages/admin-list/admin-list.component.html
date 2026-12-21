@@ -92,6 +92,8 @@
     @if (section().kind === 'match') {
       <p>Se eliminará el partido entre <strong>{{ displayValue(row, section().fields[0]) }}</strong>
         y <strong>{{ displayValue(row, section().fields[1]) }}</strong>.</p>
+    } @else if (section().idKey === 'id_match_game') {
+      <p>Se eliminará el juego <strong>{{ row.values['game_number'] }}</strong>.</p>
     } @else if (section().kind === 'division-roster') {
       <p>Se quitará a <strong>{{ displayValue(row, section().fields[0]) }}</strong> de la plantilla.</p>
     } @else if (section().kind === 'division-team') {
@@ -141,6 +143,7 @@
             @if (section().idKey === 'id_season') { <th scope="col">Divisiones</th> }
             @if (section().idKey === 'id_division') { <th scope="col">Equipos</th><th scope="col">Jornadas</th> }
             @if (section().idKey === 'id_matchday') { <th scope="col">Partidos</th> }
+            @if (section().idKey === 'id_match') { <th scope="col">Juegos</th> }
             @if (section().kind === 'division-team') { <th scope="col">Plantilla</th> }
           </tr>
         </thead>
@@ -177,6 +180,12 @@
                 <td>
                   <a [routerLink]="['/' + section().path, row.id, 'matches']" (click)="$event.stopPropagation()"
                     [attr.aria-label]="'Ver partidos de la jornada ' + row.values['number']">Ver partidos</a>
+                </td>
+              }
+              @if (section().idKey === 'id_match') {
+                <td>
+                  <a [routerLink]="['/' + section().path, row.id, 'games']" (click)="$event.stopPropagation()"
+                    [attr.aria-label]="'Ver juegos de ' + row.labels?.['id_team_home'] + ' contra ' + row.labels?.['id_team_away']">Ver juegos</a>
                 </td>
               }
               @if (section().kind === 'division-team') {

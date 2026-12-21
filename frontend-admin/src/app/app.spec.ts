@@ -295,6 +295,8 @@ describe('Admin sections', () => {
     harness.detectChanges();
     expect(page.querySelector('tbody')?.textContent).toContain(home.name);
     expect(page.querySelector('tbody')?.textContent).toContain(away.name);
+    expect(page.querySelector('a[aria-label="Ver juegos de Local team contra Away team"]')?.getAttribute('href'))
+      .toBe(`${path}/${matchdayId}/matches/${matchId}/games`);
 
     page.querySelector<HTMLTableRowElement>('tbody tr')!.click();
     harness.detectChanges();
@@ -321,6 +323,81 @@ describe('Admin sections', () => {
     http.expectOne(matchesUrl).flush([]);
     harness.detectChanges();
     expect(page.textContent).toContain('No hay registros');
+  });
+
+  it('manages games under their match using only the game number in write requests', async () => {
+    const divisionId = '11111111-1111-1111-1111-111111111111';
+    const matchdayId = '22222222-2222-2222-2222-222222222222';
+    const matchId = '33333333-3333-3333-3333-333333333333';
+    const gameId = '44444444-4444-4444-4444-444444444444';
+    const home = { id_team: '55555555-5555-5555-5555-555555555555', name: 'Local team', tag: 'LCL', logo: null };
+    const away = { id_team: '66666666-6666-6666-6666-666666666666', name: 'Away team', tag: 'AWY', logo: null };
+    const matchesPath = `/seasons/${id}/divisions/${divisionId}/matchdays/${matchdayId}/matches`;
+    const gamesUrl = `${environment.apiUrl}/AdminMatchGame/${matchId}`;
+    const gameUrl = `${gamesUrl}/${gameId}`;
+    const harness = await RouterTestingHarness.create(`${matchesPath}/${matchId}/games`);
+    http.expectOne(`${environment.apiUrl}/AdminMatch/${matchdayId}/${matchId}`).flush({
+      id_match: matchId, id_matchday: matchdayId, team_home: home, team_away: away,
+      scheduled_at: null, status: 'PENDING', forfeit_winner: null,
+    });
+    harness.detectChanges();
+    http.expectOne({ url: gamesUrl, method: 'GET' }).flush([]);
+    harness.detectChanges();
+
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('h1')?.textContent).toContain('Juegos de Local team contra Away team');
+    expect(page.querySelector('a')?.getAttribute('href')).toBe(matchesPath);
+    const dialog = mockDialog(page);
+    const enterGameNumber = (value: string) => {
+      const input = dialog.querySelector<HTMLInputElement>('#game_number')!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    };
+    button(page, 'Nuevo registro').click();
+    harness.detectChanges();
+    button(dialog, 'Guardar').click();
+    http.expectNone({ url: gamesUrl, method: 'POST' });
+
+    enterGameNumber('1');
+    button(dialog, 'Guardar').click();
+    const create = http.expectOne({ url: gamesUrl, method: 'POST' });
+    expect(create.request.body).toEqual({ game_number: 1 });
+    create.flush(gameId);
+    const game = { id_match_game: gameId, id_match: matchId, game_number: 1 };
+    http.expectOne({ url: gamesUrl, method: 'GET' }).flush([game]);
+    harness.detectChanges();
+
+    page.querySelector<HTMLTableRowElement>('tbody tr')!.click();
+    harness.detectChanges();
+    button(page, 'Editar').click();
+    http.expectOne({ url: gameUrl, method: 'GET' }).flush(game);
+    harness.detectChanges();
+    expect(dialog.querySelector<HTMLInputElement>('#game_number')?.value).toBe('1');
+    enterGameNumber('2');
+    button(dialog, 'Guardar').click();
+    const update = http.expectOne({ url: gameUrl, method: 'PUT' });
+    expect(update.request.body).toEqual({ game_number: 2 });
+    update.flush(gameId);
+    http.expectOne({ url: gamesUrl, method: 'GET' }).flush([{ ...game, game_number: 2 }]);
+    harness.detectChanges();
+
+    button(page, 'Eliminar').click();
+    harness.detectChanges();
+    expect(page.textContent).toContain('resultados de jugadores asociados al juego');
+    http.expectNone({ url: gameUrl, method: 'DELETE' });
+    button(page, 'Confirmar eliminación').click();
+    http.expectOne({ url: gameUrl, method: 'DELETE' }).flush(true);
+    http.expectOne({ url: gamesUrl, method: 'GET' }).flush([]);
+    harness.detectChanges();
+    expect(page.textContent).toContain('No hay registros');
+  });
+
+  it('does not list games if the match is not found in the matchday', async () => {
+    const harness = await RouterTestingHarness.create(`/seasons/${id}/divisions/${id}/matchdays/${id}/matches/${id}/games`);
+    http.expectOne(`${environment.apiUrl}/AdminMatch/${id}/${id}`).flush(null, { status: 404, statusText: 'Not Found' });
+    harness.detectChanges();
+    http.expectNone(`${environment.apiUrl}/AdminMatchGame/${id}`);
+    expect(harness.routeNativeElement?.querySelector('[role="alert"]')?.textContent).toContain('No se pudo cargar el partido');
   });
 
   it('does not load matches when the matchday ID is invalid', async () => {

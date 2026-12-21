@@ -18,8 +18,8 @@ export interface AdminSection {
   title: string;
   endpoint: '/AdminMember' | '/AdminTeam' | '/AdminSeason' | `/AdminDivision/${string}`
     | `/AdminDivisionTeam/${string}` | `/AdminDivisionTeamRoster/${string}/${string}` | `/AdminMatchday/${string}`
-    | `/AdminMatch/${string}`;
-  idKey: 'id_member' | 'id_team' | 'id_season' | 'id_division' | 'id_matchday' | 'id_match';
+    | `/AdminMatch/${string}` | `/AdminMatchGame/${string}`;
+  idKey: 'id_member' | 'id_team' | 'id_season' | 'id_division' | 'id_matchday' | 'id_match' | 'id_match_game';
   kind?: 'division-team' | 'division-roster' | 'match';
   fields: readonly AdminField[];
   deleteWarning?: string;
@@ -83,11 +83,11 @@ export const MATCH_SIDES = [
 ] satisfies readonly AdminOption[];
 
 export function matchSection(
-  matchdaysPath: string, matchdayId: string, number: number, teams: readonly AdminOption[],
+  matchdaysPath: string, matchdayId: string, number?: number, teams: readonly AdminOption[] = [],
 ): AdminSection {
   return {
     path: `${matchdaysPath}/${matchdayId}/matches`,
-    title: `Partidos de la jornada ${number}`,
+    title: number === undefined ? 'Partidos' : `Partidos de la jornada ${number}`,
     endpoint: `/AdminMatch/${matchdayId}`,
     idKey: 'id_match',
     kind: 'match',
@@ -99,6 +99,17 @@ export function matchSection(
       { key: 'forfeit_winner', label: 'Ganador por incomparecencia', options: MATCH_SIDES, emptyOptionLabel: 'Sin ganador' },
     ],
     deleteWarning: 'También se pueden eliminar los juegos y resultados asociados.',
+  };
+}
+
+export function matchGameSection(matchesPath: string, matchId: string, home: string, away: string): AdminSection {
+  return {
+    path: `${matchesPath}/${matchId}/games`,
+    title: `Juegos de ${home} contra ${away}`,
+    endpoint: `/AdminMatchGame/${matchId}`,
+    idKey: 'id_match_game',
+    fields: [{ key: 'game_number', label: 'Número de juego', required: true, kind: 'integer' }],
+    deleteWarning: 'También se pueden eliminar los resultados de jugadores asociados al juego.',
   };
 }
 
