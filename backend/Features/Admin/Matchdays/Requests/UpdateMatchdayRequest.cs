@@ -1,6 +1,6 @@
-namespace NewRevolutionLeague.Features.Schedule.Commands;
+namespace NewRevolutionLeague.Features.Admin.Matchdays.Requests;
 
-public class UpdateMatchdayCommand
+public class UpdateMatchdayRequest
 {
   public int? number { get; set; }
   public DateOnly? start_date { get; set; }

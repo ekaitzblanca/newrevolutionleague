@@ -1,6 +1,6 @@
-namespace NewRevolutionLeague.Features.Schedule.Dtos;
+namespace NewRevolutionLeague.Features.Admin.Matchdays.Dtos;
 
-public class MatchdayRecordDto
+public class MatchdayDto
 {
   public Guid id_matchday { get; set; }
   public Guid id_division { get; set; }

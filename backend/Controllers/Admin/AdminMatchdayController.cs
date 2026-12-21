@@ -1,39 +1,38 @@
 using System.ComponentModel.DataAnnotations;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
-using NewRevolutionLeague.Features.Schedule;
-using NewRevolutionLeague.Features.Schedule.Commands;
-using NewRevolutionLeague.Features.Schedule.Dtos;
-using NewRevolutionLeague.Features.Schedule.Requests;
+using NewRevolutionLeague.Features.Admin.Matchdays;
+using NewRevolutionLeague.Features.Admin.Matchdays.Commands;
+using NewRevolutionLeague.Features.Admin.Matchdays.Dtos;
+using NewRevolutionLeague.Features.Admin.Matchdays.Requests;
 
-namespace NewRevolutionLeague.Controllers;
+namespace NewRevolutionLeague.Controllers.Admin;
 
 [ApiController]
 [Route("[controller]")]
-[Route("AdminMatchday")]
-public class MatchdayController : ControllerBase
+public class AdminMatchdayController : ControllerBase
 {
   private readonly IMatchdayService _matchdayService;
 
-  public MatchdayController(IMatchdayService matchdayService)
+  public AdminMatchdayController(IMatchdayService matchdayService)
   {
     _matchdayService = matchdayService;
   }
 
   [HttpGet("{id_division}")]
-  public async Task<ActionResult<List<MatchdayRecordDto>>> Get(Guid id_division)
+  public async Task<ActionResult<List<MatchdayDto>>> Get(Guid id_division)
   {
-    List<MatchdayRecordDto> matchdays = await _matchdayService.Get(id_division);
+    List<MatchdayDto> matchdays = await _matchdayService.Get(id_division);
 
     return matchdays;
   }
 
   [HttpGet("{id_division}/{id_matchday}")]
-  public async Task<ActionResult<MatchdayRecordDto>> Get(Guid id_division, Guid id_matchday)
+  public async Task<ActionResult<MatchdayDto>> Get(Guid id_division, Guid id_matchday)
   {
     try
     {
-      MatchdayRecordDto matchday = await _matchdayService.Get(id_division, id_matchday);
+      MatchdayDto matchday = await _matchdayService.Get(id_division, id_matchday);
 
       return matchday;
     }
@@ -46,10 +45,10 @@ public class MatchdayController : ControllerBase
   [HttpPost("{id_division}")]
   public async Task<ActionResult<Guid>> Create(Guid id_division, [FromBody] CreateMatchdayRequest request)
   {
-    CreateMatchdayCommand command = request.Adapt<CreateMatchdayCommand>();
-
     try
     {
+      CreateMatchdayCommand command = request.Adapt<CreateMatchdayCommand>();
+
       Guid id_created = await _matchdayService.Create(id_division, command);
 
       return id_created;
@@ -57,10 +56,6 @@ public class MatchdayController : ControllerBase
     catch (KeyNotFoundException)
     {
       return NotFound();
-    }
-    catch (ValidationException ex)
-    {
-      return Problem(statusCode: StatusCodes.Status400BadRequest, detail: ex.Message);
     }
   }
 
@@ -78,10 +73,6 @@ public class MatchdayController : ControllerBase
     catch (KeyNotFoundException)
     {
       return NotFound();
-    }
-    catch (ValidationException ex)
-    {
-      return Problem(statusCode: StatusCodes.Status400BadRequest, detail: ex.Message);
     }
   }
 

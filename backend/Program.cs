@@ -8,6 +8,8 @@ using NewRevolutionLeague.Models;
 using NewRevolutionLeague.Features.Admin.Teams;
 using NewRevolutionLeague.Features.Admin.Members;
 using NewRevolutionLeague.Features.Admin.Divisions;
+using NewRevolutionLeague.Features.Admin.Matchdays;
+using NewRevolutionLeague.Features.Admin.Matches;
 using NewRevolutionLeague.Features.Admin.DivisionTeamRosters;
 using NewRevolutionLeague.Features.Public.DivisionTeams;
 using AdminDivisionTeams = NewRevolutionLeague.Features.Admin.DivisionTeams;
@@ -51,6 +53,7 @@ builder.Services.AddScoped<AdminDivisionTeams.IDivisionTeamService, AdminDivisio
 builder.Services.AddScoped<IDivisionTeamRosterService, DivisionTeamRosterService>();
 builder.Services.AddScoped<IScheduleService, ScheduleService>();
 builder.Services.AddScoped<IMatchdayService, MatchdayService>();
+builder.Services.AddScoped<IMatchService, MatchService>();
 builder.Services.AddScoped<IStandingsService, StandingsService>();
 
 var app = builder.Build();

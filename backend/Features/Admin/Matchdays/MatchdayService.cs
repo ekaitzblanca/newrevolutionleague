@@ -1,17 +1,17 @@
 using System.ComponentModel.DataAnnotations;
 using Mapster;
 using Microsoft.EntityFrameworkCore;
-using NewRevolutionLeague.Features.Schedule.Commands;
-using NewRevolutionLeague.Features.Schedule.Dtos;
+using NewRevolutionLeague.Features.Admin.Matchdays.Commands;
+using NewRevolutionLeague.Features.Admin.Matchdays.Dtos;
 using NewRevolutionLeague.Models;
 using NewRevolutionLeague.Models.Entities;
 
-namespace NewRevolutionLeague.Features.Schedule;
+namespace NewRevolutionLeague.Features.Admin.Matchdays;
 
 public interface IMatchdayService
 {
-  Task<List<MatchdayRecordDto>> Get(Guid id_division);
-  Task<MatchdayRecordDto> Get(Guid id_division, Guid id_matchday);
+  Task<List<MatchdayDto>> Get(Guid id_division);
+  Task<MatchdayDto> Get(Guid id_division, Guid id_matchday);
   Task<Guid> Create(Guid id_division, CreateMatchdayCommand command);
   Task<Guid> Update(Guid id_division, Guid id_matchday, UpdateMatchdayCommand command);
   Task<bool> Delete(Guid id_division, Guid id_matchday);
@@ -26,7 +26,7 @@ public class MatchdayService : IMatchdayService
     _appDbContext = appDbContext;
   }
 
-  public async Task<List<MatchdayRecordDto>> Get(Guid id_division)
+  public async Task<List<MatchdayDto>> Get(Guid id_division)
   {
     List<Matchday> matchdays = await _appDbContext.matchdays.AsNoTracking()
       .Where(day => day.id_division == id_division)
@@ -34,17 +34,17 @@ public class MatchdayService : IMatchdayService
       .ThenBy(day => day.id_matchday)
       .ToListAsync();
 
-    return matchdays.Adapt<List<MatchdayRecordDto>>();
+    return matchdays.Adapt<List<MatchdayDto>>();
   }
 
-  public async Task<MatchdayRecordDto> Get(Guid id_division, Guid id_matchday)
+  public async Task<MatchdayDto> Get(Guid id_division, Guid id_matchday)
   {
     Matchday? matchday = await _appDbContext.matchdays.AsNoTracking()
       .SingleOrDefaultAsync(day => day.id_division == id_division && day.id_matchday == id_matchday);
 
     if (matchday is null) throw new KeyNotFoundException($"Matchday with ID {id_matchday} not found in division {id_division}.");
 
-    return matchday.Adapt<MatchdayRecordDto>();
+    return matchday.Adapt<MatchdayDto>();
   }
 
   public async Task<Guid> Create(Guid id_division, CreateMatchdayCommand command)

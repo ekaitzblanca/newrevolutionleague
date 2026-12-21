@@ -1,4 +1,4 @@
-namespace NewRevolutionLeague.Features.Schedule.Commands;
+namespace NewRevolutionLeague.Features.Admin.Matchdays.Commands;
 
 public class CreateMatchdayCommand
 {

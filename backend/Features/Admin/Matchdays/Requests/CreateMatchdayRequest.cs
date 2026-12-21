@@ -1,4 +1,4 @@
-namespace NewRevolutionLeague.Features.Schedule.Requests;
+namespace NewRevolutionLeague.Features.Admin.Matchdays.Requests;
 
 public class CreateMatchdayRequest
 {
